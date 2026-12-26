@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner S5 · LEIA FSBM</title>
+<style>
+:root{
+  --bg1:#0b1220; --bg2:#111c33; --ink:#e8edf6; --mute:#94a3b8; --card:rgba(255,255,255,.05);
+  --line:rgba(255,255,255,.12); --glow:#38bdf8; --gold:#fbbf24; --pink:#38bdf8;
+}
+*{box-sizing:border-box}
+html{background:#0b1220}
+html,body{margin:0;min-height:100%}
+#pomo{position:sticky;top:12px;align-self:start}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);
+  background:radial-gradient(1100px 650px at 85% -10%,#1e3a5f 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#0f3b3a 0%,transparent 55%),linear-gradient(160deg,var(--bg1),var(--bg2));
+  background-attachment:fixed; overflow-x:hidden}
+h1,h2,h3,.serif{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:-.2px}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.12;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:1;transform:scale(1.6)}}
+.spark{position:fixed;pointer-events:none;z-index:999;font-size:12px;animation:fall .9s forwards}
+@keyframes fall{to{transform:translateY(30px) scale(.3);opacity:0}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 18px 60px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.fairy{width:56px;height:56px;flex:none}
+@keyframes float{50%{transform:translateY(-6px) rotate(-3deg)}}
+header h1{margin:0;font-size:28px;font-style:normal;letter-spacing:.5px;text-shadow:none}
+header .sub{color:var(--mute);font-size:14px}
+.count{margin-left:auto;text-align:right}
+.count b{font-size:28px;color:var(--gold);font-family:Georgia,serif}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 14px}
+nav button{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:9px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+nav button.on{background:#38bdf8;color:#04111f;font-weight:700;border-color:transparent}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0 0 10px;font-size:20px}
+.card h3{margin:14px 0 6px;font-size:16px}
+.muted{color:var(--mute)} .small{font-size:12.5px}
+/* timer */
+.ring{position:relative;width:230px;height:230px;margin:6px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .time b{font-size:46px;font-family:Georgia,serif;letter-spacing:1px}
+.ring .time span{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:#38bdf8;border:0;color:#04111f;font-weight:700;padding:10px 16px;border-radius:14px;cursor:pointer;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:10px}
+select,input[type=date],input[type=number]{background:rgba(0,0,0,.25);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13.5px}
+select option{background:#111c33}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;color:#1b1033}
+/* day blocks */
+.dayhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dayhead h2{margin:0}
+.block{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);margin:10px 0;background:rgba(255,255,255,.035);position:relative}
+.block.now{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(255,227,163,.35)}
+.block.done{opacity:.55}
+.block .tm{font-family:Georgia,serif;color:var(--gold);font-size:14px}
+.block .bar{position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:4px}
+.block ul{margin:6px 0 0;padding-left:18px} .block li{margin:3px 0;font-size:13.5px;line-height:1.4}
+.block .ttl{font-weight:700;font-size:15px}
+.block .file{font-size:12px;color:var(--mute);margin-top:6px}
+.check{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:transparent;cursor:pointer;color:var(--ink);font-size:15px}
+.check.on{background:#2dd4bf;border-color:transparent;color:#11203a}
+.focusbtn{margin-top:6px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dn{text-align:center;font-size:12px;color:var(--mute)}
+.cell{min-height:84px;border-radius:14px;border:1px solid var(--line);padding:6px;cursor:pointer;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:3px}
+.cell.empty{border:0;background:none;cursor:default}
+.cell.today{box-shadow:0 0 0 2px var(--gold)}
+.cell.exam{background:linear-gradient(160deg,rgba(255,159,207,.35),rgba(196,161,255,.25))}
+.cell .d{font-family:Georgia,serif;font-size:15px}
+.cell .dots{display:flex;gap:3px;flex-wrap:wrap}
+.cell .dot{width:9px;height:9px;border-radius:50%}
+.cell .lbl{font-size:10.5px;color:var(--mute);line-height:1.2}
+.cell .pct{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:auto}
+.cell .pct i{display:block;height:100%;background:linear-gradient(90deg,#8ff0c4,#ffe3a3)}
+/* progress */
+.prog{height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:999px}
+.modrow{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.topic{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:5px 0;cursor:pointer}
+.topic .check{width:20px;height:20px;border-radius:6px;font-size:11px;flex:none}
+.res a{color:var(--ink);text-decoration:none;display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:10px}
+.res a:hover{background:rgba(255,255,255,.08)}
+.lang{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.16);flex:none;margin-top:2px}
+.think li{margin:6px 0;font-size:13.5px;line-height:1.45}
+.trap{font-size:13px;color:#ffd0d0}
+/* lock-in */
+#lock{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;
+ background:radial-gradient(800px 500px at 50% 30%,#16324f,#070c16 70%)}
+#lock.on{display:flex}
+#lock .big{font-size:110px;font-family:Georgia,serif;letter-spacing:2px;text-shadow:none}
+#lock .task{font-size:20px;max-width:720px;margin:6px 20px}
+#lock .quote{color:var(--mute);font-style:italic;margin-top:18px;max-width:600px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#16243f;border:1px solid var(--line);padding:12px 18px;border-radius:14px;z-index:900;display:none}
+textarea{width:100%;min-height:90px;background:rgba(0,0,0,.25);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.kpi b{display:block;font-size:26px;font-family:Georgia,serif;color:var(--gold)}
+.loop{display:grid;gap:6px;margin-top:8px}
+.step{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.step.on{opacity:.6}
+.step b{font-size:13px}
+.step .sd{font-size:13px;line-height:1.4;color:#e9e0ff;margin-top:2px}
+.step .sd a{color:var(--gold)}
+.step ul{margin:2px 0 0;padding-left:18px}
+.check.sm{width:22px;height:22px;border-radius:7px;font-size:12px}
+.ans{margin-top:4px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,227,163,.45);font-size:13px}
+.ans summary{cursor:pointer;color:var(--gold);font-weight:600}
+.ans ul{margin:6px 0 0;padding-left:18px}
+#ob{position:fixed;inset:0;z-index:800;display:none;align-items:center;justify-content:center;background:rgba(5,10,20,.85);backdrop-filter:blur(6px);padding:16px}
+#ob.on{display:flex}
+.obbox{max-width:620px;width:100%;background:#111c33}
+.obgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.obgrid{grid-template-columns:1fr}}
+.obopt{text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.obopt:hover{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.obopt span{color:var(--mute);font-size:13px;line-height:1.4}
+a{color:#38bdf8}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="wrap">
+<header>
+  <svg class="fairy" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="10" fill="#16243f" stroke="#38bdf8" stroke-width="2"/><path d="M32 18v30M14 22c6-2 12-2 18 1 6-3 12-3 18-1v24c-6-2-12-2-18 1-6-3-12-3-18-1z" fill="none" stroke="#e8edf6" stroke-width="2"/><path d="M38 34l4 4 8-9" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/></svg>
+  <div>
+    <h1>Planner examens S5</h1>
+    <div class="sub">Licence d'Excellence IA · FSBM · 2026-27 <span id="hello" style="color:var(--glow)"></span></div>
+  </div>
+  <div class="count"><div class="muted small" id="cdLbl">Prochain examen dans</div><b id="countdown">–</b></div>
+</header>
+
+<nav id="nav">
+  <button data-v="today" class="on">✨ Aujourd'hui</button>
+  <button data-v="cal">🗓️ Calendrier</button>
+  <button data-v="plan">📜 Planning complet</button>
+  <button data-v="profs">🔮 Profs & focus</button>
+  <button data-v="res">🎬 Vidéos</button>
+  <button data-v="stats">🌙 Suivi</button>
+  <button data-v="set">⚙️ Réglages</button>
+</nav>
+
+<div class="grid" id="main">
+  <!-- LEFT: pomodoro -->
+  <aside class="card" id="pomo">
+    <h2>Pomodoro</h2>
+    <div class="row" style="justify-content:center">
+      <select id="preset">
+        <option value="25-5">25 / 5</option>
+        <option value="50-10" selected>50 / 10</option>
+        <option value="90-15">90 / 15</option>
+        <option value="custom">perso…</option>
+      </select>
+      <span id="customBox" class="hide"><input type="number" id="cw" min="5" max="180" value="45" style="width:62px"> / <input type="number" id="cb" min="1" max="60" value="10" style="width:56px"></span>
+    </div>
+    <div class="ring">
+      <svg width="230" height="230"><circle cx="115" cy="115" r="100" stroke="rgba(255,255,255,.12)" stroke-width="12" fill="none"/>
+        <circle id="arc" cx="115" cy="115" r="100" stroke="url(#gArc)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="0"/>
+        <defs><linearGradient id="gArc"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs></svg>
+      <div class="time"><b id="clock">50:00</b><span id="phase">Focus</span></div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="startBtn">▶ Démarrer</button>
+      <button class="btn ghost" id="resetBtn">↺</button>
+      <button class="btn ghost" id="skipBtn">⏭</button>
+      <button class="btn ghost" id="lockBtn" title="Mode Lock-in plein écran">🔒 Lock-in</button>
+    </div>
+    <h3>Je travaille sur</h3>
+    <select id="curMod" style="width:100%"></select>
+    <div id="curTask" class="small muted" style="margin-top:6px">Choisis un bloc avec « 🎯 Focus » pour le lier au timer.</div>
+    <div class="row small muted" style="margin-top:10px;justify-content:space-between">
+      <span>🍅 aujourd'hui : <b id="pToday" style="color:var(--gold)">0</b></span>
+      <span>⏱ focus : <b id="mToday" style="color:var(--gold)">0</b> min</span>
+      <label><input type="checkbox" id="snd" checked> son</label>
+    </div>
+  </aside>
+
+  <!-- RIGHT: views -->
+  <section>
+    <div id="v-today" class="card"></div>
+    <div id="v-cal" class="card hide"></div>
+    <div id="v-plan" class="card hide"></div>
+    <div id="v-profs" class="hide"></div>
+    <div id="v-res" class="hide"></div>
+    <div id="v-stats" class="card hide"></div>
+    <div id="v-set" class="card hide"></div>
+  </section>
+</div>
+</div>
+
+<div id="lock">
+  <div class="muted">🔒 LOCK-IN MODE · Échap pour sortir</div>
+  <div class="big" id="lockClock">50:00</div>
+  <div class="task serif" id="lockTask"></div>
+  <div class="row" style="justify-content:center;margin-top:16px">
+    <button class="btn" id="lockStart">▶</button>
+    <button class="btn ghost" id="lockExit">Sortir</button>
+  </div>
+  <div class="quote" id="lockQuote"></div>
+</div>
+<div id="ob">
+  <div class="obbox card">
+    <h2 style="font-size:24px">Bienvenue 👋</h2>
+    <p class="muted">Planning de révision S5 (Maths + Transversal le 02/01, BD + Analyse le 05/01, TSI + Python le 08/01), construit à partir des cours, TD et anciens examens de la licence. Tout est hors ligne : ta progression reste dans ton navigateur.</p>
+    <label class="small muted">Ton prénom (facultatif)</label>
+    <input id="obName" placeholder="Prénom" style="width:100%;margin:6px 0 16px;background:rgba(0,0,0,.25);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px">
+    <h3>Comment tu veux réviser ?</h3>
+    <div class="obgrid">
+      <button class="obopt" data-mode="full"><b>📖 Cours + exercices</b><span>Je pars de zéro ou presque. Pour chaque notion : vidéo → cours → exemple corrigé → refaire seul(e).</span></button>
+      <button class="obopt" data-mode="ex"><b>💪 Exercices seulement</b><span>J'ai déjà compris le cours. Je veux juste les exemples corrigés et refaire les exercices (ceux qui tombent à l'examen).</span></button>
+    </div>
+    <p class="small muted" style="margin-top:12px">Tu pourras changer de mode à tout moment dans ⚙️ Réglages.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+// ====== MODULES ======
+const MODS = {
+  math:  {name:"Maths pour l'IA", short:"Maths", color:"#818cf8", day:"sam. 2 janv.", emoji:"∑"},
+  trans: {name:"Transversal : Génie logiciel & méthodes agiles (Scrum)", short:"Transversal", color:"#2dd4bf", day:"sam. 2 janv.", emoji:"🧩"},
+  bd:    {name:"Base de données (Oracle SQL)", short:"BD", color:"#38bdf8", day:"mar. 5 janv.", emoji:"🗄️"},
+  ad:    {name:"Analyse de données", short:"Analyse", color:"#4ade80", day:"mar. 5 janv.", emoji:"📊"},
+  tsi:   {name:"Traitement du Signal & de l'Image", short:"TSI", color:"#fbbf24", day:"ven. 8 janv.", emoji:"📡"},
+  py:    {name:"Python / Algorithmique", short:"Python", color:"#fb923c", day:"ven. 8 janv.", emoji:"🐍"},
+  all:   {name:"Révision mixte", short:"Mix", color:"#cbd5e1", day:0, emoji:"⏸️"}
+};
+
+// ====== PLAN v2 (refait le 20 déc.) ======
+// Boucle 🎬 vidéo → 📖 cours → ✍️ exemple corrigé → 💪 refaire seul(e)
+// Chemins : Desktop/Fsbm/S5 (cours et TD 2026-27). « ancien » = Desktop/Fsbm/S5_PROMO_2026 (examens des années passées)
+const V = (t,q) => [t, q.startsWith("http") ? q : yt(q)];
+const OLD = {
+// --- Jeudi : fait ✓ (on garde les 4 blocs pour garder tes coches) ---
+"2026-12-17": {kind:"evening", title:"Soirée 1 : premiers pas en algèbre linéaire ✓", blocks:[
+ {t:"20:00–20:20", m:"math", title:"Repérage : regarde l'ennemi", tasks:["Feuilleter les 2 examens Maths 2025-26"]},
+ {t:"20:20–22:05", m:"math", title:"Vecteurs, matrices, produit, déterminant", tasks:["TD1 Ex1 + Ex2 (déterminants)"]},
+ {t:"22:20–23:45", m:"math", title:"Inverse d'une matrice 3×3", tasks:["TD1 Ex2 : inverses"]},
+ {t:"23:45–00:00", m:"math", title:"Fiche formules #1", tasks:["det, inverse, orthogonale"]}
+]},
+"2026-12-18": {kind:"skip", title:"Reporté → ce dimanche soir", blocks:[]},
+"2026-12-19": {kind:"skip", title:"Reporté (le planning a été refait)", blocks:[]},
+"2026-12-20": {kind:"evening", title:"Dimanche soir : valeurs propres (le vendredi rattrapé)", blocks:[
+ {t:"20:30–22:15", m:"math", title:"Valeurs & vecteurs propres ⭐",
+  L:{v:V("3Blue1Brown ch. 14 « Eigenvectors and eigenvalues » + un exercice 3×3 en FR","valeurs propres vecteurs propres matrice 3x3 exercice corrigé"), c:"Livre_-_P1 §1.2.3.3 (valeurs et vecteurs propres)", ex:"S5/Maths…/Corrections des TDs/TD-1/Corr-ex-3.4.5 TD-1.pdf → Ex3"},
+  tasks:["Refais TD1 Ex3-I seul(e) (matrice [[2,1,0],[1,2,1],[0,1,2]] : c'était l'Ex2 du RATT 2025-26)","Puis TD1 Ex3-II"]},
+ {t:"22:30–23:30", m:"math", title:"Sous-espaces vectoriels & bases",
+  L:{v:V("Montrer qu'un ensemble est un sous-espace vectoriel + trouver une base","sous-espace vectoriel montrer base exercice corrigé R3"), c:"Livre_-_P1 §1.4 (espaces vectoriels et sous-espaces)", ex:"Corr-ex-3.4.5 TD-1.pdf → Ex4"},
+  tasks:["TD1 Ex5 seul(e)","Si tu ne fais pas ce soir : commence lundi à 08:00 par ces 2 blocs"]}
+]},
+"2026-12-21": {kind:"full", title:"Maths 1 : algèbre (fin) + calcul différentiel", blocks:[
+ {t:"09:00–10:45", m:"math", title:"Noyau & image d'une matrice (NOUVEAU cette année)",
+  L:{v:V("Noyau et image d'une matrice : méthode du pivot (FR) / null space & column space (EN)","noyau et image d'une matrice exercice corrigé pivot de Gauss"), c:"Livre_-_P1 §1.4 (sous-espaces) + rang", ex:"Corrections TD-1/Corr-ex-6.7TD1.pdf → Ex6"},
+  tasks:["Refais TD1 Ex6 seul(e) : Ker A = solutions de AX = 0 ; Im A = espace engendré par les colonnes","Vérifie : dim Ker + rang = nombre de colonnes"]},
+ {t:"11:00–12:45", m:"math", title:"SVD : décomposition en valeurs singulières (NOUVEAU) ⭐",
+  L:{v:V("SVD à la main sur une petite matrice (FR / EN : Visual Kernel ou MIT 18.06)","décomposition en valeurs singulières SVD exemple calcul à la main"), c:"Livre_-_P1 §1.3 (décomposition en valeurs singulières) + §1.5 (applications)", ex:"Corrections TD-1/ex7-TD1.pdf (Ex7)"},
+  tasks:["Méthode : AᵀA → valeurs propres λ → σ = √λ → V (vecteurs propres de AᵀA) → uᵢ = A·vᵢ/σᵢ","Refais une des matrices de TD1 Ex7 seul(e)"]},
+ {t:"14:00–15:30", m:"math", title:"Dérivées partielles, gradient, dérivée directionnelle",
+  L:{v:V("Dérivées partielles et gradient (Khan Academy FR / EN)","dérivées partielles gradient dérivée directionnelle explication exemple"), c:"Livre_-_P1 §2.1-2.2", ex:"TD2 - Calcul Différentiel (le corrigé est à la fin du même PDF) → Ex1"},
+  tasks:["Refais TD2 Ex1 (1, 2, 3) seul(e)","D_v f = ∇f · v/‖v‖ (normalise v !)"]},
+ {t:"15:45–17:30", m:"math", title:"Points critiques + Hessienne ⭐",
+  L:{v:V("Points critiques & matrice hessienne : min, max, point selle","points critiques matrice hessienne exercice corrigé fonction deux variables"), c:"Livre_-_P1 §2.3.1-2.3.2", ex:"TD2 corrigé → Ex2 (f = x³ − 3xy + y³)"},
+  tasks:["Refais TD2 Ex2 seul(e), puis RATT 2025-26 Ex1 (S5_PROMO_2026/MATH pour l_IA/Prep Exam)","det H > 0 et fxx > 0 → min ; det H > 0 et fxx < 0 → max ; det H < 0 → selle"]},
+ {t:"17:45–18:45", m:"math", title:"Descente de gradient à la main",
+  L:{v:V("Descente de gradient : une itération à la main","descente de gradient exemple calcul à la main régression linéaire"), c:"Livre_-_P1 §2.3.5", ex:"TD2 corrigé → Ex3 (données (1,2),(2,4),(3,5),(4,6), α = 0,01)"},
+  tasks:["Refais les 2 itérations seul(e) : ∂J/∂θ₀ = (1/m)Σ(h−y), ∂J/∂θ₁ = (1/m)Σ(h−y)x"]},
+ {t:"20:00–22:00", m:"math", title:"Drill chrono", tasks:["Sans notes en 45 min : 1 valeur propre 3×3 + 1 noyau + 1 Hessienne","Fiche formules #2 (algèbre + calcul différentiel)"]}
+]},
+"2026-12-22": {kind:"full", title:"Maths 2 : intégrales + PROBAS (8 pts à l'examen !)", blocks:[
+ {t:"09:00–10:15", m:"math", title:"Intégrales simples ⭐",
+  L:{v:V("Changement de variable + intégration par parties","intégration par changement de variable et par parties exercices corrigés"), c:"Livre_-_P2 §1.1.1", ex:"S5_PROMO_2026/MATH pour l_IA/TD/TD3 Math - Corrigé v2 → Ex1 (1 et 4)"},
+  tasks:["Seule : TD3 Ex1 n° 2, 3, 5, 6 (3 sont tombées au RATT 2025-26)"]},
+ {t:"10:30–11:45", m:"math", title:"Intégrales doubles",
+  L:{v:V("Intégrale double : triangle + coordonnées polaires","intégrale double triangle bornes coordonnées polaires exercice corrigé"), c:"Livre_-_P2 §1.1.2", ex:"TD3 corrigé → Ex2.1"},
+  tasks:["Seule : TD3 Ex2.2 (triangle) et Ex2.3 (disque, dA = r dr dθ)"]},
+ {t:"12:00–13:15", m:"math", title:"Intégrales de ligne + Green ⭐⭐",
+  L:{v:V("Intégrale curviligne + formule de Green-Riemann","formule de Green Riemann exercice corrigé triangle"), c:"Livre_-_P2 §1.2.1 + §1.3", ex:"TD3 corrigé → Ex3.1 puis Ex3.3"},
+  tasks:["Refais TD3 Ex3.3 seul(e) (= RATT Ex1.3 à l'identique)","∮ P dx + Q dy = ∬ (∂Q/∂x − ∂P/∂y) dA"]},
+ {t:"14:15–15:15", m:"math", title:"Surface + divergence (version courte)",
+  L:{v:V("Intégrale de surface paramétrée (sphère)","intégrale de surface paramétrée produit vectoriel sphère exercice"), c:"Livre_-_P2 §1.2.2 + §1.5", ex:"TD3 corrigé → Ex4.2"},
+  tasks:["Seule : NORMAL 2025-26 Ex3 (sphère, aire = 16π)","Si le temps manque : saute la divergence, garde les probas"]},
+ {t:"15:30–17:30", m:"math", title:"PROBAS 1 : variables aléatoires & lois ⭐⭐",
+  L:{v:V("Espérance, variance, covariance + lois normale, exponentielle, uniforme","espérance variance variable aléatoire discrète continue loi exponentielle exercice corrigé"), c:"Livre_-_P2 Ch. 2 §2.1 (espérance, variance, covariance) + §2.2-2.3 (lois, densités, CDF)", ex:"TD de révision Probas (Pr Zakary Omar) Ex1 : regarde la méthode dans le Livre §2.1.1"},
+  tasks:["Seule : Ex1 → Ex6 du TD de révision (8 pts à l'examen !)","Formules : E[X] = Σxp ou ∫xf ; Var = E[X²] − E[X]² ; Cov = E[XY] − E[X]E[Y]","Exponentielle : E = 1/λ, F(x) = 1 − e^(−λx) ; uniforme [a,b] : f = 1/(b−a)"],
+  ans:["Ex1 : E = 1,7 ; E[X²] = 3,5 ; Var = 0,61","Ex2 : ∫f = 1 ; E = 4/3 ; Var = 2/9 ≈ 0,22","Ex3 : marges 0,5/0,5 ; E[X] = 15, E[Y] = 150 ; E[XY] = 2400 ; Cov = 150 > 0 → plus de processus, plus de latence","Ex4 : P(E = 0) = 0 (loi continue) ; P(E < −2000) = 0,16 ; P(−2000 ≤ E ≤ 2000) = 0,68 ; variance plus petite → cloche plus étroite et plus haute","Ex5 : E = 100 s ; F(x) = 1 − e^(−0,01x) ; P(T < 100) = 1 − e⁻¹ ≈ 0,632 ; P(T > 100) = e⁻¹ ≈ 0,368","Ex6 : f(w) = 1 sur [−0,5 ; 0,5] (hauteur 1) ; P(W > 0) = 0,5 ; P(0,1 < W < 0,4) = 0,3"]},
+ {t:"17:45–19:15", m:"math", title:"PROBAS 2 : vraisemblance & intervalles de confiance ⭐⭐",
+  L:{v:V("Maximum de vraisemblance (StatQuest) + intervalle de confiance z et t","intervalle de confiance moyenne grand échantillon petit échantillon student exercice corrigé"), c:"Livre_-_P2 §2.4.1 (moments, vraisemblance, IC) + §2.4.2 (grand / petit échantillon)", ex:"S5_PROMO_2026/MATH pour l_IA/TD/TD4 Math - Corrigé → Ex35 (vraisemblance, déjà tombé à l'examen)"},
+  tasks:["Seule : Ex7, Ex8, Ex9 du TD de révision","Grand n : x̄ ± 1,96·s/√n ; petit n : x̄ ± t·s/√n avec ddl = n − 1","MLE normale : μ̂ = x̄ ; σ̂² = Σ(x−x̄)²/n ; non biaisée s² = Σ(x−x̄)²/(n−1)"],
+  ans:["Ex7 : μ̂ = 13 ; σ̂² = 2 ; s² = 2,5","Ex8 : z = 1,96 ; IC = 7,5 ± 0,392 = [7,11 ; 7,89] → oui, tout l'intervalle est au-dessus de 7","Ex9 : x̄ = 54 ; s² = 9,5 ; s ≈ 3,08 ; ddl = 4 ; IC = 54 ± 3,83 = [50,17 ; 57,83]"]},
+ {t:"20:15–22:00", m:"math", title:"PROBAS 3 : tests d'hypothèses ⭐",
+  L:{v:V("Test d'hypothèse, p-value, test unilatéral (z et Student)","test d'hypothèse unilatéral p-value test z proportion student exercice corrigé"), c:"Livre_-_P2 §2.4.3 (tests d'hypothèses : moyenne, proportion) + tests de normalité", ex:"Livre §2.4.3.2 (test de la proportion)"},
+  tasks:["Seule : Ex10, Ex11, Ex12 du TD de révision","Méthode : H0/H1 → uni ou bilatéral → statistique → comparer à la valeur critique (ou p-value à α) → phrase de conclusion","Normalité : H0 = « les données suivent une loi normale »"],
+  ans:["Ex10 : H0 : p = 0,20 ; H1 : p > 0,20 (unilatéral) ; σ = √(0,2·0,8/200) ≈ 0,0283 ; Z ≈ 1,77 > 1,645 → on rejette H0 : le bouton vert améliore la conversion","Ex11 : H0 : μ = 70 ; H1 : μ > 70 ; t = (72 − 70)/(4/√16) = 2 ; ddl = 15 ; α = 5 % : p = 0,03 < 0,05 → rejet ; α = 1 % : pas de rejet → revoir le refroidissement (au seuil de 5 %)","Ex12 : p = 0,002 < 0,05 → on rejette H0 : les salaires ne suivent PAS une loi normale"]}
+]},
+"2026-12-23": {kind:"full", title:"TSI 1 : le signal (gros morceau cette année)", blocks:[
+ {t:"09:00–10:45", m:"tsi", title:"Signaux : classification, énergie, puissance, opérations",
+  L:{v:V("Énergie et puissance d'un signal + échelon unité + translation/compression","énergie puissance d'un signal exercice corrigé échelon unité"), c:"S5/TSI/Cours/Chapitre1_TSI §4 à §7", ex:"Corrections/TD1_corrigeH.pdf → Ex1 et Ex2"},
+  tasks:["Seule : TD1 Ex1 (A, f, φ, T, ω, P = A²/2) et Ex2 (x(t−2), x(−t), x(2t), supports, énergies)","E[x(2t)] = E[x]/2"]},
+ {t:"11:00–12:30", m:"tsi", title:"Périodicité, Shannon, repliement ⭐",
+  L:{v:V("Théorème de Shannon + repliement spectral : fréquence apparente","théorème de Shannon repliement spectral fréquence apparente exercice"), c:"Chapitre2_TSI §3 (échantillonnage, Shannon, aliasing, anti-repliement) + §4 (quantification)", ex:"TD1 corrigé → Ex3 et Ex4"},
+  tasks:["Seule : somme de sinusoïdes périodique si T₁/T₂ rationnel (√2 → non)","fe ≥ 2·fmax ; 9 kHz échantillonné à 12 kHz → apparaît à 12 − 9 = 3 kHz","Quantification : pas q = plage/2ⁿ"]},
+ {t:"13:45–15:30", m:"tsi", title:"Fourier & TFD à la main ⭐⭐",
+  L:{v:V("TFD calcul à la main (N = 4)","transformée de Fourier discrète calcul à la main exemple N=4"), c:"Chapitre2_TSI §1-2 (TF, porte, propriétés) + §5 (TFD, lien indice ↔ fréquence fk = k·fe/N)", ex:"TD1 corrigé → Ex5"},
+  tasks:["Seule : x = [2,1,0,1] → X[0] = 4, X[1] = 2, X[2] = 0, X[3] = 2 ; vérifie Parseval","X[0] = somme = N × moyenne (composante continue)"]},
+ {t:"15:45–17:30", m:"tsi", title:"Filtrage : Butterworth & Wn ⭐",
+  L:{v:V("Filtre de Butterworth + fréquence normalisée (scipy.signal.butter)","filtre Butterworth fréquence normalisée scipy butter explication"), c:"Chapitre3_Filtrage_des_signaux §2-5 (4 familles, −3 dB, ordre N, Wn = fc/(fe/2), filtfilt)", ex:"Corrections/Corrige_TD2.pdf → Ex1 et Ex2"},
+  tasks:["Seule : tableau TD2 Ex1 (Wn valide si 0 < Wn < 1)","TD2 Ex3 : quel filtre pour garder 5 Hz / isoler 20 Hz / supprimer 20 Hz / garder 45 Hz ?","Sache écrire butter(4, Wn, btype='low', output='sos') + sosfiltfilt"]},
+ {t:"20:00–22:00", m:"tsi", title:"Image : représentation (TD3)",
+  L:{v:V("Image numérique : binaire, niveaux de gris, RGB, HSV","image numérique pixel niveaux de gris RGB HSV explication"), c:"S5_PROMO_2026/Traitement de Signal…/Cours/TSI Partie1 Chapitre 2", ex:"Corrections/Corrige_TD3_Traitement_image.pdf → Ex1"},
+  tasks:["Seule : tableau bits/valeurs/mémoire (256×256 : 8 Ko / 64 Ko / 192 Ko)","Lecture de matrice 4×4 (position (2,3), min, max, moyenne)","RGB ou HSV ? écran → RGB ; objet rouge, désaturation, luminosité → HSV"]}
+]},
+"2026-12-24": {kind:"full", title:"TSI 2 : image + Python", blocks:[
+ {t:"09:00–10:45", m:"tsi", title:"Bruit & filtres au pixel près (TD4) ⭐",
+  L:{v:V("Filtre moyenneur, gaussien, médian : calcul à la main","filtre moyenneur médian gaussien calcul à la main pixel"), c:"S5_PROMO_2026/…/TSI Partie1 Chapitre 3 (bruit, filtres, bilatéral)", ex:"TD4 Ex1 avec le cours"},
+  tasks:["Seule : A(1,1) et A(2,3) avec moyenneur 1/9, gaussien 1/16·[1 2 1;2 4 2;1 2 1], médian","Poivre et sel → médian ; bruit gaussien + contours nets → bilatéral"]},
+ {t:"11:00–12:15", m:"tsi", title:"Sobel ⭐",
+  L:{v:V("Filtre de Sobel : calcul de Gx, Gy et magnitude","filtre de Sobel calcul Gx Gy magnitude exemple"), c:"S5_PROMO_2026/…/TSI Partie1 Chapitre 4 (Sobel)", ex:"TD4 Ex3 avec le cours"},
+  tasks:["Seule : Gx, Gy, M = √(Gx² + Gy²) pour W1, W2, W3 ; seuil 150 → contour ou pas","Signe de Gx = sens du passage sombre → clair"]},
+ {t:"12:15–13:00", m:"tsi", title:"Mini examen blanc TSI", tasks:["S5_PROMO_2026/…/Prepa exam/TSI_exam_normal.pdf : parties QCM + questions de cours (30 min)"]},
+ {t:"14:00–15:30", m:"py", title:"Python TD1 : bases & arithmétique",
+  L:{v:V("Python bases (Elzero AR / Graven FR), en 1,5× (tu connais déjà)","Elzero Web School Python"), c:"S5/Langage Python/Cours (1).pdf (Ctrl+F sur la notion)", ex:"TD1 Ex5 (Horner) et Ex10 (narcissiques)"},
+  tasks:["Sur papier : nombre premier, premiers jusqu'à 100, occurrences d'un chiffre, Fibonacci itératif"]},
+ {t:"15:45–17:15", m:"py", title:"Python TD2 : listes SANS sum/max/sorted + NumPy vectorisé",
+  L:{v:V("NumPy vectorisation (sans boucle for)","numpy vectorisation tutoriel opérations matrices axis"), c:"Cours (1).pdf partie NumPy", ex:"TD2 Ex1-4 (parcours explicite) puis Ex5-9 (NumPy)"},
+  tasks:["Liste : moyenne/max/min/inversion EN PLACE sans sum(), max(), [::-1]","NumPy : axis=0/1, matrice diagonale, A @ B, np.random"]},
+ {t:"17:30–19:00", m:"py", title:"Python TD3 : récursivité, mémoïsation, complexité, mémoire ⭐",
+  L:{v:V("Théorème maître + mémoïsation Fibonacci","théorème maître complexité récursive exemple tri fusion"), c:"TD3 encadrés « Rappel » (théorème maître T(n) = aT(n/b) + n^d)", ex:"TD3 Ex6 tableau a, b, d"},
+  tasks:["puissance_rapide : O(log n) ; tri fusion : O(n log n) ; dichotomie : O(log n)","Fib mémoïsé (dict) ; mutable vs immuable, is vs ==, copy vs deepcopy","Dictionnaires : TD3 Ex4-5"]},
+ {t:"20:00–21:30", m:"py", title:"Examen blanc Python", tasks:["S5_PROMO_2026/Python/Prep for Exam/Examen Python 2024_2025 Session Ratt.pdf sur papier (1h30)"]}
+]},
+"2026-12-25": {kind:"full", title:"Analyse de données (mêmes TD que l'an dernier)", blocks:[
+ {t:"09:00–10:45", m:"ad", title:"Descriptif + données groupées ⭐",
+  L:{v:V("Médiane et quartiles de données groupées","médiane quartiles données groupées en classes interpolation"), c:"S5/Analyse…/Cours/PARTIE-1 (+ PARTIE-2 pour asymétrie, kurtosis, z-score)", ex:"S5/Analyse…/Correction des TDs/TD-1 (Corr-ex-3.4.5)"},
+  tasks:["Seule : Série 1 Ex4 (54 tailles) : moyenne, médiane, mode, Q1, Q3, IQR, variance","Coefficient de Yule-Bowley, z-score, kurtosis (Série 2 Ex2 ScreenGuard)"]},
+ {t:"11:00–12:45", m:"ad", title:"Corrélation & régression ⭐",
+  L:{v:V("Corrélation de Pearson + droite des moindres carrés","régression linéaire moindres carrés coefficient de corrélation exercice corrigé"), c:"PARTIE-3 (corrélation, régression)", ex:"Correction TD-2 (exercice 5_6 / 6_7)"},
+  tasks:["Seule : Série 2 Ex4 et Ex5 (Y = aX + b, R², prédiction)","Corrélation ≠ causalité"]},
+ {t:"14:00–15:00", m:"ad", title:"Tests & p-value",
+  L:{v:V("p-value expliquée simplement + test de Student","p-value explication simple test de student"), c:"PARTIE-4 (p-value, test de Student, normalité)", ex:"Exemples de PARTIE-4"},
+  tasks:["p < α → on rejette H0. Écris la phrase de conclusion complète"]},
+ {t:"15:15–16:30", m:"ad", title:"ANOVA ⭐",
+  L:{v:V("ANOVA à un facteur à la main","ANOVA à un facteur exercice corrigé calcul à la main"), c:"PARTIE-5 (ANOVA, aussi sur Excel)", ex:"Correction TD-3/Exercice-1.pdf (3 engrais)"},
+  tasks:["Refais Série 3 Ex1 seul(e) : SCE, SCR, SCT, F, F critique à 5 % et 1 %"]},
+ {t:"16:45–17:45", m:"ad", title:"Khi-2 d'indépendance ⭐",
+  L:{v:V("Test du khi-deux d'indépendance","test du khi deux d'indépendance exercice corrigé"), c:"PARTIE-6 (tableau observé → théorique → χ² → ddl)", ex:"Exemple de PARTIE-6 (ddl = (3−1)(2−1) = 2)"},
+  tasks:["Seule : Série 3 Ex2","Critiques 5 % : 5,99 (ddl 2) ; 7,81 (3) ; 9,49 (4)"]},
+ {t:"20:00–21:30", m:"ad", title:"Examen blanc ADC", tasks:["S5_PROMO_2026/Analyse de données/Prep for Exam/Exam Blanc ADC.pdf (1h30)","Correction : licence d_excellence/.../! Révision !/COR de examen-blanc.pdf"]}
+]},
+"2026-12-26": {kind:"full", title:"BD Oracle + Transversal (début)", blocks:[
+ {t:"09:00–10:15", m:"bd", title:"Fonctions mono-ligne Oracle ⭐",
+  L:{v:V("Oracle TO_CHAR, NVL, MONTHS_BETWEEN, NEXT_DAY","Oracle SQL fonctions TO_CHAR NVL MONTHS_BETWEEN tutoriel"), c:"S5/BD RELATIONNELLES/Cours/03_FonctMonLign", ex:"licence d_excellence/…/Base de donnée/TD/vf_Correction TD -SQL"},
+  tasks:["Exam BD 2024-25 Normale Q1-Q6 seul(e) (S5_PROMO_2026/Base de Données/Prep for Exam)"]},
+ {t:"10:30–11:45", m:"bd", title:"Jointures, groupes, ensembles",
+  L:{v:V("Oracle self join + outer join + GROUP BY HAVING","Oracle self join outer join group by having"), c:"Chapitres 04, 05, 06", ex:"TD2 BD (ancien)"},
+  tasks:["Exam 2024-25 Q7-Q12 seul(e)"]},
+ {t:"12:00–13:15", m:"bd", title:"Sous-interrogations ⭐⭐",
+  L:{v:V("Sous-requête corrélée + NOT EXISTS + piège NOT IN/NULL","sous requête corrélée SQL Oracle explication NOT EXISTS"), c:"Chapitres 07, 08, 09", ex:"TD4 BD (ancien)"},
+  tasks:["Exam BD 2025-26 Q1-Q6, Q8-Q10 seul(e)","Sache expliquer : simple = 1 exécution ; corrélée = 1 exécution par ligne externe"]},
+ {t:"14:15–15:00", m:"bd", title:"CONNECT BY + SQL*Plus",
+  L:{v:V("Oracle CONNECT BY PRIOR / LEVEL","Oracle CONNECT BY PRIOR LEVEL hierarchical query"), c:"Chapitres 10 + 11", ex:"RATT 2024-25 (organigramme)"},
+  tasks:["Exam 2025-26 Q7 (LPAD(' ', 3*(LEVEL-1))||ename) + Exam 2024-25 Q13 (ACCEPT, &)"]},
+ {t:"15:15–17:15", m:"trans", title:"GL : cascade, modèle en V, CQFD ⭐",
+  L:{v:V("Cycle en V vs cascade (FR)","cycle en V modèle en cascade génie logiciel explication"), c:"Polycopie_Genie_Logiciel_Agile_Scrum Ch. 1 (§1.1 → 1.11) ou slides Agile FSBM-1", ex:"Corrections/corrigé QCM TD1.pdf (bonnes réponses soulignées ✓)"},
+  tasks:["Fais TD1 (60 questions) SANS regarder, puis corrige","Retiens les chiffres : 1968 Garmisch (OTAN) ; Royce 1970 ; Standish : Agile 39 % / Waterfall 11 % réussis, 9 % / 29 % échoués","Modèle en V : chaque phase ↔ son test (besoins métiers ↔ acceptation, définition des besoins ↔ système, architecture ↔ intégration, modules ↔ unitaire)"]},
+ {t:"17:30–19:15", m:"trans", title:"Agile : Manifeste, valeurs, principes, incrémental/itératif",
+  L:{v:V("Manifeste agile : 4 valeurs et 12 principes (FR)","manifeste agile 4 valeurs 12 principes explication"), c:"Polycopié Ch. 1 §1.10-1.11 + Ch. 2 (2.1 → 2.10)", ex:"Corrigé QCM TD2.pdf"},
+  tasks:["Fais TD2 (40 questions) sans regarder, puis corrige","Apprends les 4 valeurs MOT POUR MOT + les 12 principes en résumé"]},
+ {t:"20:15–22:00", m:"trans", title:"Scrum : théorie, valeurs, rôles",
+  L:{v:V("Scrum expliqué en 10 minutes (FR) + Scrum Guide 2020","https://scrumguides.org/"), c:"Polycopié Ch. 3 §3.1 → 3.10 (empirisme : transparence, inspection, adaptation ; Lean ; 5 valeurs ; PO / SM / Developers)", ex:"Corrigé QCM TD3.pdf"},
+  tasks:["Fais TD3 (40 questions) sans regarder, puis corrige","5 valeurs : engagement, focus, ouverture, respect, courage"]}
+]},
+"2026-12-27": {kind:"full", title:"Transversal (fin) + révision finale Jour 1", blocks:[
+ {t:"09:00–10:30", m:"trans", title:"Scrum Team : responsabilités + vision produit",
+  L:{v:V("Product Owner vs Scrum Master vs Developers","Product Owner Scrum Master Developers rôles différence"), c:"Polycopié §3.10 (+ Product Vision Board, Elevator Pitch)", ex:"Corrigé QCM TD4.pdf"},
+  tasks:["TD4 QCM (28 questions) sans regarder, puis corrige","TD4 Activités : qui fait quoi + Product Vision Board"]},
+ {t:"10:45–12:30", m:"trans", title:"Événements, artefacts, user stories ⭐",
+  L:{v:V("User story + critères INVEST + burndown chart","user story INVEST critères d'acceptation burndown chart"), c:"Polycopié §3.11-3.13 (5 événements + timebox, 3 artefacts + engagements, user stories, planning poker, burndown)", ex:"Corrigé QCM TD5.pdf + corrigé QCM-bonnes pratiques scrum.pdf"},
+  tasks:["TD5 QCM sans regarder, puis corrige","Timebox (Sprint d'1 mois) : Planning 8 h, Daily 15 min, Review 4 h, Rétro 3 h","Artefact ↔ engagement : Product Backlog ↔ Product Goal ; Sprint Backlog ↔ Sprint Goal ; Increment ↔ Definition of Done","TD5 Activités : écris 3 user stories « En tant que… je veux… afin de… » + critère « Étant donné… lorsque… alors… »"]},
+ {t:"13:30–15:00", m:"trans", title:"Qualité + SOLID : SRP & OCP en Java ⭐",
+  L:{v:V("Principes SOLID : SRP et OCP en Java (FR / AR)","principe de responsabilité unique SRP ouvert fermé OCP java exemple"), c:"Polycopié Ch. 4 (qualité, maintenance, ISO 25010) + Ch. 5 §5.1-5.4 (SRP, abstraction, OCP)", ex:"TD6 SRP Ex1 (classe Image) avec le polycopié §5.2"},
+  tasks:["TD6 Ex2 (pizzeria) seul(e) : repère les responsabilités → découpe en classes → diagramme","Question clé : « qui pourrait demander de modifier cette méthode, et pourquoi ? »"]},
+ {t:"15:15–16:15", m:"trans", title:"Patrons Stratégie & Décorateur",
+  L:{v:V("Design pattern Strategy et Decorator en Java","design pattern strategy decorator java explication"), c:"Polycopié Ch. 6 (§6.4 Stratégie, §6.5 Décorateur, §6.6 synthèse)", ex:"Exemples Java du polycopié Ch. 6"},
+  tasks:["Dessine les 2 diagrammes de classes de mémoire","Quand choisir l'un ou l'autre (tableau §6.6)"]},
+ {t:"16:30–19:00", m:"math", title:"RÉVISION FINALE MATHS (probas incluses)", tasks:["Relis tes fiches formules","Refais les ⭐ : TD1 Ex3-I, TD1 Ex6, TD1 Ex7 (1 matrice), TD2 Ex2, TD3 Ex1 / Ex3.3","PROBAS (8 pts) : refais Ex3, Ex5, Ex7, Ex9, Ex10, Ex11 du TD de révision sans regarder"]},
+ {t:"19:00–19:45", m:"trans", title:"Flash Transversal", tasks:["Relis les questions que tu as ratées dans les TD1→5"]},
+ {t:"20:00", m:"all", title:"Repos 😴", tasks:["Dîner, sac prêt, couchée tôt"]}
+]}
+};
+
+// ====== PLAN v3 (refait le 23 déc., dates officielles) ======
+const P = (d,i,t,extra) => Object.assign({}, OLD[d].blocks[i], {t}, extra||{});
+const V3 = {
+"2026-12-17": OLD["2026-12-17"],
+"2026-12-18": {kind:"skip", title:"Reporté", blocks:[]},
+"2026-12-19": {kind:"skip", title:"Reporté", blocks:[]},
+"2026-12-20": Object.assign({}, OLD["2026-12-20"], {title:"Valeurs propres + sous-espaces ✓"}),
+"2026-12-21": {kind:"full", title:"Noyau & image ✓", blocks:[ OLD["2026-12-21"].blocks[0] ]},
+"2026-12-22": {kind:"skip", title:"Reporté (planning refait avec les vraies dates)", blocks:[]},
+"2026-12-23": {kind:"full", title:"Maths : SVD + calcul différentiel (on reprend ici)", blocks:[
+  P("2026-12-21",1,"14:30–16:15"),
+  P("2026-12-21",2,"16:30–17:45"),
+  P("2026-12-21",3,"18:00–19:30"),
+  P("2026-12-21",4,"20:15–21:15"),
+  P("2026-12-21",5,"21:15–22:15")
+]},
+"2026-12-24": {kind:"full", title:"Maths : intégrales", blocks:[
+  P("2026-12-22",0,"09:00–10:30"),
+  P("2026-12-22",1,"10:45–12:15"),
+  P("2026-12-22",2,"13:30–15:15"),
+  P("2026-12-22",3,"15:30–17:00",{title:"Intégrales de surface",tasks:["Seule : TD3 Ex4.1 puis NORMAL 2025-26 Ex3 (sphère, aire = 16π)"]}),
+  {t:"17:15–18:15", m:"math", title:"Flux & divergence",
+   L:{v:V("Théorème de la divergence","théorème de la divergence flux exercice corrigé cube sphère"), c:"Livre_-_P2 §1.5", ex:"TD3 corrigé → Ex5.1"}, tasks:["Seule : TD3 Ex5.2"]},
+  {t:"20:00–21:30", m:"math", title:"Drill chrono intégrales", tasks:["RATT 2025-26 Ex1.3 + Ex3 en 40 min, sans notes","Fiche formules #3 (intégrales)"]}
+]},
+"2026-12-25": {kind:"full", title:"Maths : PROBAS (8 pts à l'examen !)", blocks:[
+  P("2026-12-22",4,"09:00–11:30"),
+  P("2026-12-22",5,"11:45–13:30"),
+  P("2026-12-22",6,"14:30–16:30"),
+  {t:"16:45–18:15", m:"math", title:"Mini examen probas (1h30)", tasks:["Refais sans regarder Ex3, Ex5, Ex7, Ex9, Ex10, Ex11 du TD de révision","Puis NORMAL 2025-26 Ex1 + Ex2"]},
+  {t:"20:00–21:00", m:"math", title:"Probas : les petits exercices", tasks:["Ex4, Ex6, Ex12 sans regarder (loi normale, uniforme, normalité)"]}
+]},
+"2026-12-26": {kind:"full", title:"Transversal 1 : GL, Agile, théorie Scrum", blocks:[
+  {t:"09:00–10:45", m:"trans", title:"GL : cascade, modèle en V, CQFD ⭐", L:OLD["2026-12-26"].blocks[4].L, tasks:OLD["2026-12-26"].blocks[4].tasks},
+  {t:"11:00–12:45", m:"trans", title:"Agile : Manifeste, valeurs, principes", L:OLD["2026-12-26"].blocks[5].L, tasks:OLD["2026-12-26"].blocks[5].tasks},
+  P("2026-12-26",6,"14:00–15:45"),
+  {t:"16:00–17:30", m:"trans", title:"Refaire les QCM ratés (TD1 → TD3)", tasks:["Refais uniquement les questions ratées","Note les pièges dans l'onglet Suivi"]},
+  {t:"20:00–21:30", m:"math", title:"Maths : garder la main", tasks:["1 SVD + 1 Hessienne + 1 Green sans regarder"]}
+]},
+"2026-12-27": {kind:"full", title:"Transversal 2 : Scrum en pratique, SOLID, patrons", blocks:[
+  P("2026-12-27",0,"09:00–10:30"),
+  P("2026-12-27",1,"10:45–12:45"),
+  P("2026-12-27",2,"14:00–15:45"),
+  P("2026-12-27",3,"16:00–17:00"),
+  {t:"17:15–18:15", m:"trans", title:"QCM bonnes pratiques Scrum", tasks:["corrigé QCM-bonnes pratiques scrum.pdf : fais-le sans regarder, puis corrige"]},
+  {t:"20:00–21:00", m:"math", title:"Maths : garder la main", tasks:["2 exercices probas du TD de révision sans regarder"]}
+]},
+"2026-12-28": {kind:"full", title:"Examen d'anglais (matin) + 1er examen blanc maths", blocks:[
+  {t:"Matin", m:"all", title:"Examen d'anglais (hors planner)", tasks:["Rien à préparer ici, comme tu l'as demandé"]},
+  {t:"14:30–16:00", m:"math", title:"EXAMEN BLANC Maths 1 (1h30)", tasks:["S5_PROMO_2026/MATH pour l_IA/Prep Exam/math normal 2025_2026.pdf, sans notes"]},
+  {t:"16:15–17:30", m:"math", title:"Correction", tasks:["Corrige avec les TD corrigés, refais chaque exercice raté"]},
+  {t:"20:00–21:30", m:"math", title:"Noyau/image + SVD (nouveau cette année)", tasks:["TD1 Ex6 + 1 matrice de TD1 Ex7 sans regarder"]}
+]},
+"2026-12-29": {kind:"full", title:"Maths : 2e examen blanc + probas complètes", blocks:[
+  {t:"09:00–10:30", m:"math", title:"EXAMEN BLANC Maths 2 (1h30)", tasks:["S5_PROMO_2026/MATH pour l_IA/Prep Exam/math ratt 2025_2026.pdf, sans notes"]},
+  {t:"10:45–12:00", m:"math", title:"Correction", tasks:["Corrige + refais les exercices ratés"]},
+  {t:"13:30–15:30", m:"math", title:"PROBAS : tout le TD de révision", tasks:["Les 12 exercices sans regarder, puis vérifie avec 🔑 (vendredi 25)"]},
+  {t:"15:45–17:30", m:"trans", title:"Transversal : refaire TD4 + TD5", tasks:["QCM sans regarder, puis corrige","Réécris 3 user stories + critères d'acceptation"]},
+  {t:"20:00–21:00", m:"trans", title:"Flash Transversal", tasks:["Chiffres et dates, 4 valeurs, 5 événements + timebox, 3 artefacts + engagements"]}
+]},
+"2026-12-30": {kind:"full", title:"Points faibles Maths + Transversal", blocks:[
+  {t:"09:00–11:00", m:"math", title:"Points faibles : intégrales", tasks:["Refais TD3 Ex2.2, Ex3.3 (Green), Ex4.1 sans regarder"]},
+  {t:"11:15–12:45", m:"math", title:"Points faibles : algèbre & calcul différentiel", tasks:["Refais TD1 Ex3-I, TD2 Ex2, TD2 Ex3 (descente de gradient)"]},
+  {t:"14:00–15:30", m:"trans", title:"SRP en Java : refaire TD6", tasks:["TD6 Ex1 + Ex2 sans regarder le polycopié"]},
+  {t:"15:45–17:15", m:"trans", title:"Refaire les QCM TD1 → TD3 (2e passage)", tasks:["Vise 90 % de bonnes réponses"]},
+  {t:"20:00–21:00", m:"math", title:"Probas flash", tasks:["Ex7, Ex9, Ex11 en 30 min"]}
+]},
+"2026-12-31": {kind:"full", title:"Maths : 3e examen blanc (fait maison) + Transversal", blocks:[
+  {t:"09:00–10:30", m:"math", title:"EXAMEN BLANC Maths 3 (1h30)", tasks:["Fais-toi un sujet : 1 exercice probas du TD de révision + TD1 Ex7 (SVD) + TD3 Ex4.1, sans notes"]},
+  {t:"10:45–12:00", m:"math", title:"Correction", tasks:["Corrige + note les dernières erreurs"]},
+  {t:"13:30–15:30", m:"math", title:"Points faibles restants", tasks:["Reprends les blocs où tu as le plus d'erreurs (onglet Suivi)"]},
+  {t:"15:45–17:15", m:"trans", title:"Refaire les QCM TD4 + TD5 + bonnes pratiques (2e passage)", tasks:["Vise 90 %"]},
+  {t:"20:00–21:00", m:"trans", title:"Flash Transversal", tasks:["Relis ta liste de pièges"]}
+]},
+"2027-01-01": {kind:"full", title:"Veille du Jour Maths + Transversal : révision finale", blocks:[
+  {t:"09:00–12:30", m:"math", title:"RÉVISION FINALE MATHS", tasks:["Relis tes fiches formules","Refais les ⭐ : TD1 Ex3-I, Ex6, Ex7 · TD2 Ex2, Ex3 · TD3 Ex1, Ex3.3, Ex4","Probas : Ex5, Ex7, Ex9, Ex10, Ex11"]},
+  {t:"14:00–16:30", m:"trans", title:"RÉVISION FINALE TRANSVERSAL", tasks:["Refais TD3 + TD5 (les plus Scrum)","Relis ta liste de pièges","SRP : refais TD6 Ex2 en 15 min"]},
+  {t:"17:00", m:"all", title:"Repos 😴", tasks:["Sac prêt, couchée tôt"]}
+]},
+"2027-01-02": {kind:"exam", title:"EXAMEN : Maths + Transversal", blocks:[
+  {t:"Examen 1", m:"math", title:"EXAMEN Maths ✅", tasks:["Commence par l'exercice que tu sais le mieux faire (souvent les probas)"]},
+  {t:"Examen 2", m:"trans", title:"EXAMEN Transversal ✅", tasks:["QCM : teste chaque option comme un vrai/faux, ne te fie pas aux pluriels"]},
+  {t:"Soir", m:"all", title:"Repos", tasks:["Pas de révision ce soir, tu as mérité une pause"]}
+]},
+"2027-01-03": {kind:"full", title:"Analyse de données", blocks:[
+  P("2026-12-25",0,"09:00–10:45"),
+  P("2026-12-25",1,"11:00–12:45"),
+  P("2026-12-25",2,"14:00–15:00"),
+  P("2026-12-25",3,"15:15–16:30"),
+  P("2026-12-25",4,"16:45–17:45"),
+  P("2026-12-25",5,"20:00–21:30")
+]},
+"2027-01-04": {kind:"full", title:"BD Oracle + veille du Jour BD + Analyse", blocks:[
+  P("2026-12-26",0,"09:00–10:15"),
+  P("2026-12-26",1,"10:30–11:45"),
+  P("2026-12-26",2,"12:00–13:30"),
+  P("2026-12-26",3,"14:30–15:15"),
+  {t:"15:30–17:00", m:"bd", title:"EXAMEN BLANC BD (1h30)", tasks:["S5_PROMO_2026/Base de Données/Prep for Exam/Exam BD 2025_2026 Session Normale.pdf"]},
+  {t:"17:15–18:30", m:"ad", title:"Flash Analyse", tasks:["Fiche formules : quartiles groupés, r, a, b, ANOVA, Khi-2 + valeurs critiques"]},
+  {t:"19:30", m:"all", title:"Repos 😴", tasks:["Couchée tôt"]}
+]},
+"2027-01-05": {kind:"exam", title:"EXAMEN : BD + Analyse", blocks:[
+  {t:"Examen 1", m:"bd", title:"EXAMEN BD ✅", tasks:["Respecte les noms de colonnes demandés ; gère les NULL avec NVL"]},
+  {t:"Examen 2", m:"ad", title:"EXAMEN Analyse de données ✅", tasks:["Toujours : hypothèses → calcul → comparaison → phrase de conclusion"]},
+  {t:"Soir", m:"all", title:"Repos", tasks:["Pause bien méritée"]}
+]},
+"2027-01-06": {kind:"full", title:"TSI : le signal", blocks:[
+  P("2026-12-23",0,"09:00–10:45"),
+  P("2026-12-23",1,"11:00–12:30"),
+  P("2026-12-23",2,"13:45–15:30"),
+  P("2026-12-23",3,"15:45–17:30"),
+  P("2026-12-23",4,"20:00–22:00")
+]},
+"2027-01-07": {kind:"full", title:"TSI image + Python + veille du dernier jour", blocks:[
+  P("2026-12-24",0,"09:00–10:30"),
+  P("2026-12-24",1,"10:45–11:45"),
+  P("2026-12-24",2,"11:45–12:30"),
+  P("2026-12-24",3,"13:30–14:30"),
+  P("2026-12-24",4,"14:45–16:00"),
+  P("2026-12-24",5,"16:15–17:45"),
+  {t:"18:00–19:00", m:"tsi", title:"Flash TSI", tasks:["TFD de [2,1,0,1], fréquence apparente, tableau des Wn, filtre médian, Sobel"]},
+  {t:"20:00", m:"all", title:"Repos 😴", tasks:["Couchée tôt"]}
+]},
+"2027-01-08": {kind:"exam", title:"EXAMEN : TSI + Python 🎉", blocks:[
+  {t:"Examen 1", m:"tsi", title:"EXAMEN TSI ✅", tasks:["Justifie chaque réponse en 2 lignes (« pourquoi ? »)"]},
+  {t:"Examen 2", m:"py", title:"EXAMEN Python ✅", tasks:["Cas de base d'abord ; écris proprement, indente bien"]},
+  {t:"Soir", m:"all", title:"C'EST FINI 🎉✨", tasks:["Fête ça !"]}
+]}
+};
+
+// ====== PLANNER PROMO (à partir du sam. 26 déc.) ======
+const Q = (d,i,t,extra) => Object.assign({}, V3[d].blocks[i], {t}, extra||{});
+const FIXED = {
+"2026-12-26": {kind:"full", title:"Maths 1 : algèbre linéaire", blocks:[
+ {t:"16:30–18:15", m:"math", title:"Matrices : produit, déterminant, inverse, orthogonale",
+  L:{v:V("3Blue1Brown : Essence of linear algebra, ch. 1, 3, 4, 6 + inverse 3×3 par la comatrice","https://www.3blue1brown.com/topics/linear-algebra"), c:"Livre_-_P1 §1.2 (vecteurs) + §1.2.3.1-1.2.3.2 (matrices, opérations, inverse)", ex:"S5/Maths de l_Intelligence/Corrections des TDs/TD-1/Corr-ex-1.2.3 TD-1.pdf → Ex1 et Ex2"},
+  tasks:["TD1 Ex1 (produit, AᵀA = I) et Ex2 (déterminants, inverses) sans regarder","Vérifie que BB⁻¹ = I"]},
+ Q("2026-12-20",0,"18:30–20:15"),
+ Q("2026-12-20",1,"21:00–22:15",{tasks:["TD1 Ex5 seul(e)","Méthode : 0 ∈ F, stable par +, stable par ×, puis exprimer x en fonction des autres"]})
+]},
+"2026-12-27": {kind:"full", title:"Maths 2 : noyau, SVD, calcul différentiel", blocks:[
+ Object.assign({}, V3["2026-12-21"].blocks[0], {t:"09:00–10:30"}),
+ Q("2026-12-23",0,"10:45–12:30"),
+ Q("2026-12-23",1,"13:45–15:00"),
+ Q("2026-12-23",2,"15:15–16:45"),
+ Q("2026-12-23",3,"17:00–18:00"),
+ Q("2026-12-23",4,"20:00–21:00")
+]},
+"2026-12-28": {kind:"full", title:"Maths 3 : intégrales (après l'examen d'anglais)", blocks:[
+ {t:"Matin", m:"all", title:"Examen d'anglais (pas dans ce planner)", tasks:["Rien à préparer ici"]},
+ Q("2026-12-24",0,"14:00–15:15"),
+ Q("2026-12-24",1,"15:30–16:45"),
+ Q("2026-12-24",2,"17:00–18:30"),
+ Q("2026-12-24",3,"20:00–21:00"),
+ Q("2026-12-24",4,"21:00–21:45")
+]},
+"2026-12-29": {kind:"full", title:"Maths 4 : PROBAS (8 pts à l'examen !)", blocks:[
+ Q("2026-12-25",0,"09:00–11:15"),
+ Q("2026-12-25",1,"11:30–13:15"),
+ Q("2026-12-25",2,"14:15–16:15"),
+ Q("2026-12-25",3,"16:30–18:00"),
+ {t:"20:00–21:30", m:"math", title:"Drill chrono intégrales", tasks:["RATT 2025-26 Ex1.3 + Ex3 en 40 min, sans notes"]}
+]},
+"2026-12-30": {kind:"full", title:"Transversal 1 : GL, Agile, théorie Scrum", blocks:[
+ Q("2026-12-26",0,"09:00–10:45"),
+ Q("2026-12-26",1,"11:00–12:45"),
+ Q("2026-12-26",2,"14:00–15:45"),
+ Q("2026-12-26",3,"16:00–17:30"),
+ {t:"20:00–21:30", m:"math", title:"EXAMEN BLANC Maths 1 (1h30)", tasks:["S5_PROMO_2026/MATH pour l_IA/Prep Exam/math normal 2025_2026.pdf, sans notes","Correction demain matin si tu manques de temps"]}
+]},
+"2026-12-31": {kind:"full", title:"Transversal 2 : Scrum en pratique, SOLID, patrons", blocks:[
+ Q("2026-12-27",0,"09:00–10:30"),
+ Q("2026-12-27",1,"10:45–12:45"),
+ Q("2026-12-27",2,"14:00–15:45"),
+ Q("2026-12-27",3,"16:00–17:00"),
+ Q("2026-12-27",4,"17:15–18:15"),
+ {t:"20:00–21:30", m:"math", title:"EXAMEN BLANC Maths 2 (1h30)", tasks:["S5_PROMO_2026/MATH pour l_IA/Prep Exam/math ratt 2025_2026.pdf, sans notes"]}
+]},
+"2027-01-01": {kind:"full", title:"Veille du Jour Maths + Transversal : révision finale", blocks:[
+ {t:"09:00–10:30", m:"math", title:"Correction des 2 examens blancs", tasks:["Corrige avec les TD corrigés, refais chaque exercice raté"]},
+ {t:"10:45–12:45", m:"math", title:"Les exercices ⭐", tasks:["TD1 Ex3-I, Ex6, Ex7 · TD2 Ex2, Ex3 · TD3 Ex1, Ex3.3, Ex4","Relis tes fiches formules"]},
+ {t:"14:00–15:30", m:"math", title:"PROBAS : 2e passage", tasks:["Ex3, Ex5, Ex7, Ex9, Ex10, Ex11 du TD de révision sans regarder"]},
+ {t:"15:45–17:30", m:"trans", title:"RÉVISION FINALE TRANSVERSAL", tasks:["Refais TD3 + TD5 (les plus Scrum) + les questions ratées","Chiffres et dates, 4 valeurs, 5 événements + timebox, 3 artefacts + engagements","SRP : refais TD6 Ex2 en 15 min"]},
+ {t:"18:00", m:"all", title:"Repos 😴", tasks:["Sac prêt, couche-toi tôt"]}
+]},
+"2027-01-02": V3["2027-01-02"],
+"2027-01-03": V3["2027-01-03"],
+"2027-01-04": V3["2027-01-04"],
+"2027-01-05": V3["2027-01-05"],
+"2027-01-06": V3["2027-01-06"],
+"2027-01-07": V3["2027-01-07"],
+"2027-01-08": V3["2027-01-08"]
+};
+
+// ====== PROFS & FOCUS ======
+const PROFS = {
+ math:{who:"FSBM · Licence d'Excellence IA · cours = « Livre P1/P2 » · TD 2026-27 dans S5/Maths de l_Intelligence",
+  format:"1h30 · 3 exercices · « informations utiles » données (formules, z = 1,96)",
+  think:["Il RECOPIE les exercices du TD/livre dans l'examen. RATT 2025-26 : Green du triangle = TD3 Ex3.3, matrice [[2,1,0],[1,2,1],[0,1,2]] = TD1 Ex3-I, intégrales = TD3 Ex1. NORMAL : max de vraisemblance = TD4 Ex35.","Cette année le TD1 a 2 exercices en plus : Ex6 noyau/image et Ex7 SVD. Attends-toi à les voir à l'examen.","PROBAS CONFIRMÉES : le TD de révision de Pr Zakary Omar dit « 8 pts en examen ». 12 exercices courts et appliqués à l'IA (serveur, chatbot, A/B testing, GPU), qui ressemblent beaucoup à l'examen.","Il note la démarche : pose la formule, puis calcule proprement."],
+  topics:["Produit, déterminant, inverse, matrice orthogonale","Valeurs & vecteurs propres 3×3","Sous-espaces vectoriels & bases","Noyau & image (TD1 Ex6)","SVD (TD1 Ex7)","Dérivées partielles, gradient, dérivée directionnelle","Points critiques + Hessienne","Descente de gradient (2 itérations)","Intégrales simples (changement de variable, IPP)","Intégrales doubles (polaires)","Intégrales de ligne + Green","Intégrales de surface (sphère paramétrée)","Flux & divergence","Probas (8 pts) : E, Var, Cov, lois normale / exponentielle / uniforme","Max de vraisemblance + variance non biaisée","IC grand échantillon (z) et petit (t)","Tests : proportion (z), Student (t), p-value, normalité"],
+  traps:["Ordre des bornes sur un triangle","Oublier ‖r'(t)‖ dans une intégrale de ligne scalaire","SVD : σ = √(valeurs propres de AᵀA), pas les valeurs propres de A","dim Ker + rang = nombre de colonnes"]},
+ trans:{who:"Pr Said NOUH, Mme Wafae SAIFI, Mr Yassir AHRAR · « Génie logiciel et méthodes agiles (Scrum) » · S5 MI, IA et L.EXC",
+  format:"Les TD sont faits en QCM sur Evalbox (comme l'examen très probablement) : « cochez la ou les bonne(s) réponse(s), ne vous fiez pas aux pluriels », documents et téléphone interdits. Possiblement aussi une activité écrite (user stories, événements) ou un exercice SRP en Java.",
+  think:["QCM à PLUSIEURS bonnes réponses : souvent 2 ou 3 sur 4. Lis chaque option comme un vrai/faux.","Questions-pièges sur les détails du cours : dates (1968 Garmisch, Royce 1970, Manifeste 2001), chiffres Standish (Agile 39 % / Waterfall 11 % réussis), nombre de valeurs (4) et de principes (12).","Beaucoup de mises en situation avec des prénoms (Mme Sara, Mr Youssef…) et des exemples fil rouge (banque/virements, FoodExpress, SportCampus, SportFacile) : il faut reconnaître QUI fait quoi et QUEL événement.","Partie conception : SRP (« une seul(e) raison de modifier une classe »), OCP, patrons Stratégie et Décorateur en Java."],
+  topics:["Projet informatique, définition du GL, cercles concentriques (principes au centre)","Spécificités du logiciel, crise logicielle, Standish","Règle du CQFD (triangle)","Cascade : phases, avantages, inconvénients","Modèle en V : phase ↔ test, livrables, MOA/MOE","Incrémental vs itératif","Méthodes classiques vs agiles (effet tunnel)","Manifeste agile : 4 valeurs + 12 principes","Scrum : définition, empirisme (3 piliers), Lean, 5 valeurs","Scrum Team : PO, SM, Developers (responsabilités)","Vision produit : Product Vision Board, Elevator Pitch","5 événements + timebox","3 artefacts + engagements (Product Goal, Sprint Goal, DoD)","User stories, INVEST, critères d'acceptation, burndown, planning poker","Qualité, maintenance, ISO 25010, tests","SOLID : SRP + OCP (LSP/ISP/DIP en complément)","Patrons Stratégie & Décorateur"],
+  traps:["« ne vous fiez pas aux pluriels » : une question au singulier peut avoir 3 bonnes réponses","Le PO ordonne le backlog, les Developers estiment et choisissent COMMENT faire","Le Daily Scrum est pour les Developers, pas un rapport au manager","Le Sprint Goal ne change pas ; le Sprint Backlog, si"]},
+ bd:{who:"Pr HANNON M. / Pr ELAZZABY F. · cours Oracle « Principes relationnels et concepts Oracle » ch. 00→14",
+  format:"1h30 · 10 à 13 requêtes Oracle sur EMP / DEPT (+ SALGRADE) · parfois 1-2 questions théoriques",
+  think:["2024-25 : les exercices classiques de chaque chapitre (fonctions, dates TO_CHAR, NVL, auto-jointure, GROUP BY, MINUS, script ACCEPT).","2025-26 : tout sur les SOUS-REQUÊTES (corrélée, NOT EXISTS, piège NOT IN + NULL, vue en ligne, CONNECT BY + LEVEL + indentation).","Attends-toi à un mélange des deux. Les intitulés de colonnes demandés (« MONTHS_WORKED », « COMM »…) comptent."],
+  topics:["SELECT, WHERE, LIKE, IN, BETWEEN, ORDER BY, alias","Fonctions chaînes : LPAD, RPAD, INITCAP, SUBSTR, ||","Dates : MONTHS_BETWEEN, ADD_MONTHS, NEXT_DAY, TO_CHAR fm/sp/th","NVL, NVL2, DECODE, CASE","Jointures (externe, auto, non-équi)","GROUP BY / HAVING","UNION / INTERSECT / MINUS","Sous-requêtes mono/multi-ligne, ANY/ALL","Sous-requêtes multi-colonnes","Corrélées + EXISTS / NOT EXISTS","Piège NOT IN + NULL","Sous-requête dans le FROM","CONNECT BY / LEVEL / START WITH","SQL*Plus : ACCEPT, &, SET VERIFY"],
+  traps:["NOT IN (sous-requête qui contient un NULL) → 0 ligne","« arrondir au supérieur » = CEIL, pas ROUND","ORDER BY jour de la semaine : TO_CHAR(date,'D')","Gérer les NULL de comm avec NVL"]},
+ ad:{who:"Prof de cours Analyse de données (FSBM LEIA) · examen blanc 2024-25",
+  format:"Étude de cas « business » (e-commerce…) · Partie I calculs + interprétation · Partie II lecture d'un dashboard KPI",
+  think:["Il veut des PHRASES d'interprétation, pas seulement des chiffres : « la médiane indique… », « on rejette H0 donc… ».","Toujours : hypothèses H0/H1 → conditions du test → calcul → valeur critique / p-value → conclusion.","Pas d'ACP dans ce cours : statistique descriptive, ANOVA, Khi-2, corrélation/régression, KPI."],
+  topics:["Types de variables & tableaux","Moyenne / médiane / mode sur données groupées","Quartiles, IQR, étendue","Variance, écart-type","Histogramme & boxplot (outliers)","Skewness, kurtosis, z-score","Covariance & r de Pearson","Régression y = ax + b, R², prédiction","Corrélation ≠ causalité","ANOVA (SCE / SCR / SCT, F)","Khi-2 d'indépendance","Lecture de dashboard KPI"],
+  traps:["Médiane de classe : interpolation linéaire dans la classe médiane","ddl Khi-2 = (l−1)(c−1)","ANOVA : ddl inter = k−1, intra = N−k"]},
+ tsi:{who:"Pr ELAZZABY F. · cette année : Ch1 signaux, Ch2 Fourier/échantillonnage/TFD, Ch3 filtrage (Butterworth) + TD3-TD4 image",
+  format:"1h30 · l'an dernier : QCM (0,5 pt) + questions de cours + exercices à la main. Cette année le programme est surtout du SIGNAL : TD1 et TD2 sont des TD de signal.",
+  think:["Les TD 2026-27 mélangent calculs à la main, QCM et questions « Python » : attends-toi à compléter un bout de code (np.fft.fft, butter + sosfiltfilt, cv2.blur/medianBlur/GaussianBlur, cv2.Sobel).","Questions recyclées : TFD de x = [2,1,0,1], RGB vs HSV, filtre médian sur poivre et sel, magnitude de Sobel.","Il demande toujours « pourquoi » et « que constatez-vous » : 2 lignes de justification à chaque fois."],
+  topics:["Classification des signaux (6 critères)","Signaux élémentaires (échelon, porte), opérations x(t−a), x(−t), x(at)","Énergie et puissance","Périodicité d'une somme de sinusoïdes","Transformée de Fourier, propriétés, TF de la porte","Échantillonnage, Shannon-Nyquist, repliement, fréquence apparente","Quantification (pas, erreur, SNR)","TFD à la main + Parseval + fk = k·fe/N","4 familles de filtres, Butterworth, −3 dB, ordre","Wn = fc/(fe/2), validité, choix du filtre","Image : binaire / gris / RGB / HSV, mémoire","Bruits gaussien & sel/poivre, filtres moyenneur/gaussien/médian au pixel","Sobel : Gx, Gy, magnitude, seuil"],
+  traps:["Wn doit être strictement entre 0 et 1 (fc < fe/2)","Passe-bande [40, 10] → invalide (ordre)","X[0] = somme des échantillons","Médian : trier les 9 valeurs, prendre la 5e"]},
+ py:{who:"FSBM · « Python pour l'IA » · TD 2026-27 (TD1 bases, TD2 listes + NumPy + dictionnaires, TD3 récursivité + complexité + mémoire)",
+  format:"1h30 · sur papier · 4 à 6 exercices « écrire une fonction… »",
+  think:["TD2 partie A : sum(), max(), min(), sorted(), reversed(), [::-1] INTERDITS → il veut des parcours explicites. Partie B : l'inverse, du NumPy vectorisé sans boucle.","TD3 ajoute la mémoïsation, le théorème maître T(n) = aT(n/b) + n^d et la mémoire (is vs ==, mutable/immuable, copy vs deepcopy).","Les anciens examens adorent la récursivité et les chiffres (nchiffres, occurrences, narcissiques)."],
+  topics:["Entrées/sorties, conditions, année bissextile","Boucles : série harmonique, Horner, Fibonacci","Premiers, occurrences d'un chiffre, narcissiques","Listes sans fonctions natives (stats, inversion en place, tri, symétrie)","NumPy vectorisé (axis, @, diag, random)","Dictionnaires (paniers, fiches, ventes)","Récursivité entiers + listes","Fibonacci mémoïsé","Théorème maître (puissance rapide, tri fusion, dichotomie)","Mémoire : id, is, mutable/immuable, copies"],
+  traps:["Cas de base de la récursion d'abord","nchiffres(0) = 1, négatifs → abs()","a < b^d → O(n^d) ; a = b^d → O(n^d log n) ; a > b^d → O(n^(log_b a))"]}
+};
+
+// ====== RESSOURCES ======
+const RES = {
+ math:[
+  {l:"FR", t:"Noyau & image d'une matrice", u:yt("noyau et image d'une matrice exercice corrigé pivot de Gauss")},
+  {l:"FR", t:"SVD à la main", u:yt("décomposition en valeurs singulières SVD exemple calcul à la main")},
+  {l:"AR", t:"SVD بالعربي", u:yt("تحليل القيم المفردة SVD شرح")},
+  {l:"EN", t:"3Blue1Brown : Essence of Linear Algebra (série)", u:"https://www.3blue1brown.com/topics/linear-algebra", n:"Ch. 1-7 + 14 (valeurs propres) : l'intuition"},
+  {l:"FR", t:"Valeurs & vecteurs propres 3×3 : exercice corrigé", u:yt("valeurs propres vecteurs propres matrice 3x3 exercice corrigé")},
+  {l:"AR", t:"القيم الذاتية والمتجهات الذاتية (شرح بالدارجة/العربية)", u:yt("القيم الذاتية والمتجهات الذاتية مصفوفة 3x3 شرح")},
+  {l:"FR", t:"Points critiques & matrice hessienne", u:yt("points critiques matrice hessienne exercice corrigé fonction deux variables")},
+  {l:"FR", t:"Descente de gradient à la main", u:yt("descente de gradient exemple calcul à la main régression linéaire")},
+  {l:"FR", t:"Intégrales : changement de variable & IPP", u:yt("intégration par changement de variable exercices corrigés")},
+  {l:"FR", t:"Intégrales doubles (coordonnées polaires)", u:yt("intégrale double coordonnées polaires exercice corrigé")},
+  {l:"FR", t:"Formule de Green-Riemann", u:yt("formule de Green Riemann exercice corrigé triangle")},
+  {l:"EN", t:"Khan Academy : Green's theorem, surface integrals", u:yt("Khan Academy Green's theorem surface integral parametrization")},
+  {l:"FR", t:"Intégrale de surface (sphère paramétrée)", u:yt("intégrale de surface sphère paramétrée produit vectoriel")},
+  {l:"EN", t:"StatQuest : Maximum Likelihood, clearly explained", u:yt("StatQuest Maximum Likelihood clearly explained")},
+  {l:"FR", t:"Maximum de vraisemblance, loi exponentielle", u:yt("estimateur maximum de vraisemblance loi exponentielle exercice")},
+  {l:"AR", t:"طريقة الإمكان الأعظم (maximum de vraisemblance)", u:yt("طريقة الإمكان الأعظم maximum de vraisemblance شرح")},
+  {l:"FR", t:"Intervalle de confiance & test z", u:yt("intervalle de confiance moyenne test d'hypothèse z exercice corrigé")}
+ ],
+ trans:[
+  {l:"FR", t:"Scrum Guide 2020 (officiel, existe en français)", u:"https://scrumguides.org/", n:"La référence officielle citée dans le TD3"},
+  {l:"FR", t:"Cycle en V vs cascade", u:yt("cycle en V modèle en cascade génie logiciel explication")},
+  {l:"FR", t:"Manifeste agile : 4 valeurs, 12 principes", u:yt("manifeste agile 4 valeurs 12 principes explication")},
+  {l:"FR", t:"Scrum expliqué simplement (rôles, événements, artefacts)", u:yt("Scrum expliqué simplement rôles événements artefacts")},
+  {l:"AR", t:"Scrum بالعربي", u:yt("شرح Scrum بالعربي agile")},
+  {l:"FR", t:"User stories + INVEST + critères d'acceptation", u:yt("user story INVEST critères d'acceptation exemple")},
+  {l:"FR", t:"Burndown chart & planning poker", u:yt("burndown chart planning poker scrum explication")},
+  {l:"FR", t:"SRP & OCP en Java", u:yt("principe de responsabilité unique SRP ouvert fermé OCP java exemple")},
+  {l:"AR", t:"SOLID principles بالعربي", u:yt("SOLID principles شرح بالعربي")},
+  {l:"EN", t:"Strategy & Decorator pattern (Java)", u:yt("strategy pattern decorator pattern java explained")}
+ ],
+ bd:[
+  {l:"AR", t:"Khaled Alkhudari : Oracle SQL (série complète, arabe)", u:yt("Khaled Alkhudari Oracle SQL"), n:"Très complet ; prends les vidéos functions + subqueries"},
+  {l:"EN", t:"Caleb Curry : Oracle SQL Tutorials (série)", u:yt("Caleb Curry Oracle SQL tutorial")},
+  {l:"FR", t:"Oracle : fonctions TO_CHAR, NVL, MONTHS_BETWEEN", u:yt("Oracle SQL fonctions TO_CHAR NVL MONTHS_BETWEEN tutoriel")},
+  {l:"FR", t:"Sous-requête corrélée (synchronisée)", u:yt("sous requête corrélée SQL Oracle explication")},
+  {l:"EN", t:"EXISTS vs NOT IN with NULL", u:yt("NOT IN vs NOT EXISTS NULL Oracle")},
+  {l:"EN", t:"CONNECT BY PRIOR / LEVEL (hiérarchique)", u:yt("Oracle CONNECT BY PRIOR LEVEL hierarchical query")},
+  {l:"AR", t:"Oracle subqueries بالعربي", u:yt("Oracle subquery شرح بالعربي")}
+ ],
+ ad:[
+  {l:"EN", t:"StatQuest : index des vidéos (ANOVA, R², covariance, p-values)", u:"https://statquest.org/video-index/"},
+  {l:"FR", t:"Médiane & quartiles sur données groupées", u:yt("médiane quartiles données groupées en classes interpolation")},
+  {l:"FR", t:"Boîte à moustaches & valeurs aberrantes", u:yt("boîte à moustaches valeurs aberrantes 1.5 IQR")},
+  {l:"FR", t:"ANOVA à un facteur : exercice corrigé", u:yt("ANOVA à un facteur exercice corrigé calcul à la main")},
+  {l:"FR", t:"Test du Khi-2 d'indépendance", u:yt("test du khi deux d'indépendance exercice corrigé")},
+  {l:"FR", t:"Régression linéaire & corrélation", u:yt("régression linéaire moindres carrés coefficient de corrélation exercice corrigé")},
+  {l:"AR", t:"تحليل التباين ANOVA بالعربي", u:yt("تحليل التباين الأحادي ANOVA شرح")},
+  {l:"AR", t:"اختبار كاي تربيع للاستقلالية", u:yt("اختبار كاي تربيع للاستقلالية شرح")},
+  {l:"FR", t:"Skewness & kurtosis", u:yt("asymétrie aplatissement skewness kurtosis explication")}
+ ],
+ tsi:[
+  {l:"FR", t:"Énergie & puissance d'un signal", u:yt("énergie puissance d'un signal exercice corrigé échelon unité")},
+  {l:"FR", t:"Repliement spectral : fréquence apparente", u:yt("repliement spectral fréquence apparente exercice")},
+  {l:"FR", t:"Filtre de Butterworth + fréquence normalisée", u:yt("filtre Butterworth fréquence normalisée scipy butter")},
+  {l:"FR", t:"Sobel : Gx, Gy, magnitude à la main", u:yt("filtre de Sobel calcul Gx Gy magnitude exemple")},
+  {l:"EN", t:"First Principles of Computer Vision (Columbia, série)", u:"https://fpcv.cs.columbia.edu/", n:"Binary images, Image processing I & II, Edge detection"},
+  {l:"FR", t:"Filtres moyenneur, médian, gaussien", u:yt("filtre moyenneur médian gaussien traitement d'image explication")},
+  {l:"FR", t:"Égalisation d'histogramme & CLAHE", u:yt("égalisation d'histogramme CLAHE traitement d'image")},
+  {l:"EN", t:"Canny edge detector explained", u:yt("Canny edge detector explained non maximum suppression")},
+  {l:"FR", t:"Morphologie : érosion / dilatation / ouverture / fermeture", u:yt("érosion dilatation ouverture fermeture morphologie mathématique exemple")},
+  {l:"FR", t:"Théorème de Shannon & échantillonnage", u:yt("théorème de Shannon échantillonnage quantification explication")},
+  {l:"FR", t:"TFD : calcul à la main", u:yt("transformée de Fourier discrète calcul à la main exemple N=4")},
+  {l:"AR", t:"معالجة الصور الرقمية بالعربي", u:yt("معالجة الصور الرقمية شرح بالعربي filtering")},
+  {l:"AR", t:"تحويل فورييه المتقطع DFT", u:yt("تحويل فورييه المتقطع DFT شرح بالعربي")},
+  {l:"EN", t:"DCT & JPEG compression", u:yt("DCT JPEG compression explained")}
+ ],
+ py:[
+  {l:"FR", t:"Théorème maître (complexité récursive)", u:yt("théorème maître complexité algorithme récursif exemple")},
+  {l:"FR", t:"NumPy vectorisation", u:yt("numpy vectorisation tutoriel opérations matrices axis")},
+  {l:"FR", t:"Mémoire Python : mutable, is, copy/deepcopy", u:yt("python mutable immuable is copy deepcopy explication")},
+  {l:"AR", t:"Elzero Web School : Python (série, arabe)", u:yt("Elzero Web School Python")},
+  {l:"FR", t:"Graven : Python", u:yt("Graven apprendre python")},
+  {l:"FR", t:"Récursivité en Python (exercices)", u:yt("récursivité python exercices corrigés")},
+  {l:"FR", t:"Arbres binaires : parcours préfixe, infixe, postfixe", u:yt("arbre binaire parcours préfixe infixe postfixe python")},
+  {l:"FR", t:"Tris + complexité", u:yt("tri à bulles sélection insertion fusion python complexité")},
+  {l:"AR", t:"Recursion & trees بالعربي", u:yt("الدوال العودية recursion شجرة ثنائية بايثون شرح")}
+ ]
+};
+
+</script>
+<script>
+// ====== STATE ======
+const KEY = "plannerS5LEIA_v1";
+let S = {done:{}, topics:{}, pomo:{}, mins:{}, notes:"", exams:["2026-12-28","2026-12-29","2026-12-30"], name:"", mode:""};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+// ====== DATE HELPERS ======
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const todayISO = () => iso(new Date());
+const JOURS = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const fmtDay = s => { const d = parse(s); return JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]; };
+
+// ====== GENERATED DAYS (exams, between exams, round 2) ======
+const EXAMS = [
+  {d:"2027-01-02", mods:["math","trans"]},
+  {d:"2027-01-05", mods:["bd","ad"]},
+  {d:"2027-01-08", mods:["tsi","py"]}];
+function examIndex(s){ return EXAMS.findIndex(e=>e.d===s); }
+function getDay(s){ return FIXED[s] || null; }
+function allDates(){ const out=[]; let s="2026-12-26"; while (s <= EXAMS[EXAMS.length-1].d) { out.push(s); s = addDays(s,1); } return out; }
+const bid = (s,i) => s+"#"+i;
+
+// ====== UI HELPERS ======
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2600); }
+function chip(m){ const M=MODS[m]; return `<span class="chip" style="background:${M.color}">${M.emoji} ${esc(M.short)}</span>`; }
+
+// stars + sparkle trail
+(function(){ const box=$("stars"); for(let i=0;i<110;i++){ const st=document.createElement("div"); st.className="star"; st.style.left=Math.random()*100+"%"; st.style.top=Math.random()*100+"%"; st.style.animationDelay=(Math.random()*3)+"s"; if(Math.random()<.15){st.style.width=st.style.height="3px";} box.appendChild(st);} })();
+
+// ====== BLOCK RENDER ======
+function blockNow(s, t){
+  if (s !== todayISO()) return false;
+  const m = t.match(/(\d\d):(\d\d)[–-](\d\d):(\d\d)/); if (!m) return false;
+  const now = new Date(); const cur = now.getHours()*60+now.getMinutes();
+  let a = +m[1]*60+ +m[2], b = +m[3]*60+ +m[4]; if (b <= a) b += 1440;
+  return cur >= a && cur < b;
+}
+
+const stepsFor = () => S.mode==="ex" ? [2,3] : [0,1,2,3];
+function loopHTML(id,b){
+  const st=[["🎬","Regarder",`<a href="${b.L.v[1]}" target="_blank" rel="noopener">${esc(b.L.v[0])}</a>`],
+            ["📖","Lire le cours",esc(b.L.c)],
+            ["✍️","Suivre l'exemple corrigé",esc(b.L.ex)],
+            ["💪","Refaire seul(e)",`<ul>${b.tasks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`]];
+  const ans = b.ans ? `<details class="ans"><summary>🔑 Réponses pour vérifier (après avoir fini ! calculées par nous, pas un corrigé officiel)</summary><ul>${b.ans.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>` : "";
+  const extra = S.mode==="ex" ? `<div class="small muted">Mode exercices : pas de vidéo ni de cours. Bloqué(e) ? <a href="${b.L.v[1]}" target="_blank" rel="noopener">vidéo de secours</a> · ${esc(b.L.c)}</div>` : "";
+  return `<div class="loop">${stepsFor().map(k=>{ const x=st[k]; const on=!!S.done[id+"."+k]; return `<div class="step ${on?"on":""}"><button class="check sm ${on?"on":""}" data-step="${id}.${k}">${on?"✓":""}</button><div><b>${x[0]} ${x[1]}</b><div class="sd">${x[2]}</div></div></div>`; }).join("")}${extra}${ans}</div>`;
+}
+function renderBlocks(s){
+  const D = getDay(s); if (!D) return `<p class="muted">Rien de prévu ce jour-là.</p>`;
+  if (D.kind==="skip") return `<div class="block"><div></div><div><div class="ttl">⏩ ${esc(D.title)}</div><div class="small muted">Le contenu de ce jour a été redistribué dans le nouveau planning. Pas de culpabilité : on avance. ✅</div></div><div></div></div>`;
+  return D.blocks.map((b,i)=>{
+    const id = bid(s,i), done = !!S.done[id], now = blockNow(s,b.t);
+    return `<div class="block ${done?"done":""} ${now?"now":""}">
+      <div class="bar" style="background:${MODS[b.m].color}"></div>
+      <div><div class="tm">${esc(b.t)}</div><div style="margin-top:6px">${chip(b.m)}</div>${now?'<div class="small" style="color:var(--gold);margin-top:6px">⟵ maintenant</div>':""}</div>
+      <div><div class="ttl">${esc(b.title)}</div>${b.L ? loopHTML(id,b) : `<ul>${b.tasks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}${b.f?`<div class="file">📁 ${esc(b.f)}</div>`:""}
+        <button class="btn sm ghost focusbtn" data-focus="${id}">🎯 Focus</button></div>
+      <div><button class="check ${done?"on":""}" data-done="${id}" title="Fait">${done?"✓":""}</button></div>
+    </div>`; }).join("");
+}
+function dayPct(s){ const D=getDay(s); if(!D || !D.blocks.length) return 0; const n=D.blocks.length; let d=0; D.blocks.forEach((b,i)=>{ if(S.done[bid(s,i)]) d++; }); return n? d/n : 0; }
+
+// ====== VIEWS ======
+let selDay = null;
+function viewToday(){
+  let s = todayISO();
+  const dates = allDates();
+  if (s < dates[0]) s = dates[0];
+  if (s > dates[dates.length-1]) { $("v-today").innerHTML = `<h2>Les examens sont finis 🎉</h2><p>Bravo ${esc(S.name||'')}. Repose-toi, tu l'as mérité.</p>`; return; }
+  if (selDay) s = selDay;
+  const D = getDay(s);
+  const idx = dates.indexOf(s);
+  $("v-today").innerHTML = `
+    <div class="dayhead"><h2>${fmtDay(s)}</h2><span class="muted">${D?esc(D.title):""}</span>
+      <span style="margin-left:auto" class="row">
+        <button class="btn sm ghost" id="prevD" ${idx<=0?"disabled":""}>◀</button>
+        <button class="btn sm ghost" id="todayD">aujourd'hui</button>
+        <button class="btn sm ghost" id="nextD" ${idx>=dates.length-1?"disabled":""}>▶</button></span></div>
+    <div class="prog" style="margin:10px 0 4px"><i style="width:${Math.round(dayPct(s)*100)}%;background:linear-gradient(90deg,#8ff0c4,#ffe3a3)"></i></div>
+    <div class="small muted">${Math.round(dayPct(s)*100)} % de la journée cochée</div>
+    ${renderBlocks(s)}`;
+  $("prevD").onclick=()=>{ selDay=dates[idx-1]; viewToday(); };
+  $("nextD").onclick=()=>{ selDay=dates[idx+1]; viewToday(); };
+  $("todayD").onclick=()=>{ selDay=null; viewToday(); };
+}
+let calMonth = null;
+function viewCal(){
+  const dates = allDates();
+  if (!calMonth) calMonth = (todayISO() > "2026-12-31" ? "2027-01" : "2026-12");
+  const [y,m] = calMonth.split("-").map(Number);
+  const first = new Date(y, m-1, 1); const startDow = (first.getDay()+6)%7; const nd = new Date(y, m, 0).getDate();
+  let cells = ["lun","mar","mer","jeu","ven","sam","dim"].map(d=>`<div class="dn">${d}</div>`).join("");
+  for (let i=0;i<startDow;i++) cells += `<div class="cell empty"></div>`;
+  for (let d=1; d<=nd; d++){
+    const s = y+"-"+pad(m)+"-"+pad(d); const D = dates.includes(s) ? getDay(s) : null;
+    const ei = examIndex(s);
+    const mods = D ? [...new Set(D.blocks.map(b=>b.m))] : [];
+    cells += `<div class="cell ${s===todayISO()?"today":""} ${ei>=0?"exam":""}" data-day="${D?s:""}">
+      <div class="d">${d}${ei>=0?" 📝":""}</div>
+      <div class="dots">${mods.map(x=>`<span class="dot" style="background:${MODS[x].color}" title="${esc(MODS[x].short)}"></span>`).join("")}</div>
+      <div class="lbl">${D?esc(ei>=0?("EXAMEN : "+EXAMS[ei].mods.map(k=>MODS[k].short).join(" + ")):D.title):""}</div>
+      ${D?`<div class="pct"><i style="width:${Math.round(dayPct(s)*100)}%"></i></div>`:""}</div>`;
+  }
+  $("v-cal").innerHTML = `<div class="dayhead"><h2>${["","Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"][m]} ${y}</h2>
+    <span style="margin-left:auto" class="row"><button class="btn sm ghost" id="cPrev">◀</button><button class="btn sm ghost" id="cNext">▶</button></span></div>
+    <div class="row small" style="margin:8px 0 12px">${Object.keys(MODS).filter(k=>k!=="all").map(chip).join(" ")}</div>
+    <div class="cal">${cells}</div>
+    <p class="small muted">Clique un jour pour voir son plan. Planning officiel : Anglais 28/12 · Maths + Transversal 02/01 · BD + Analyse 05/01 · TSI + Python 08/01.</p>`;
+  $("cPrev").onclick=()=>{ calMonth = (m===1? (y-1)+"-12" : y+"-"+pad(m-1)); viewCal(); };
+  $("cNext").onclick=()=>{ calMonth = (m===12? (y+1)+"-01" : y+"-"+pad(m+1)); viewCal(); };
+  document.querySelectorAll(".cell[data-day]").forEach(c=>{ if(c.dataset.day) c.onclick=()=>{ selDay=c.dataset.day; show("today"); }; });
+}
+function viewPlan(){
+  $("v-plan").innerHTML = `<h2>Planning complet</h2><p class="small muted">⭐ = exercice déjà tombé à l'examen. Fichiers : Desktop/Fsbm/S5 (cette année) ; « ancien » = Desktop/Fsbm/S5_PROMO_2026.</p>` +
+    allDates().map(s=>{ const D=getDay(s); if(!D) return ""; return `<h3 class="serif" style="margin-top:22px">${fmtDay(s)} · <span class="muted">${esc(D.title)}</span></h3>${renderBlocks(s)}`; }).join("");
+}
+function viewProfs(){
+  $("v-profs").innerHTML = `<div class="cols">` + Object.keys(PROFS).map(k=>{
+    const P = PROFS[k], M = MODS[k];
+    const done = P.topics.filter((t,i)=>S.topics[k+i]).length;
+    return `<div class="card" style="border-top:4px solid ${M.color}">
+      <h2>${M.emoji} ${esc(M.name)}</h2>
+      <div class="small muted">${esc(P.who)}</div>
+      <div class="small" style="margin-top:6px"><b>Format :</b> ${esc(P.format)}</div>
+      <div class="small" style="margin-top:4px">📅 Examen : ${M.day}</div>
+      <h3>Comment le prof pense 🔮</h3><ul class="think">${P.think.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <h3>Ce que tu dois maîtriser <span class="small muted">(${done}/${P.topics.length})</span></h3>
+      <div class="prog" style="margin-bottom:6px"><i style="width:${Math.round(done/P.topics.length*100)}%;background:${M.color}"></i></div>
+      ${P.topics.map((t,i)=>`<div class="topic" data-topic="${k+i}"><button class="check ${S.topics[k+i]?"on":""}">${S.topics[k+i]?"✓":""}</button><span>${esc(t)}</span></div>`).join("")}
+      <h3>Pièges ⚠️</h3>${P.traps.map(x=>`<div class="trap">• ${esc(x)}</div>`).join("")}
+    </div>`; }).join("") + `</div>`;
+  document.querySelectorAll("[data-topic]").forEach(el=> el.onclick=()=>{ const k=el.dataset.topic; S.topics[k]=!S.topics[k]; save(); viewProfs(); });
+}
+function viewRes(){
+  $("v-res").innerHTML = `<div class="card" style="margin-bottom:14px"><h2>Vidéos 🎬</h2><p class="small muted">Séries et recherches YouTube ciblées sur les sujets exacts de tes examens (AR / FR / EN). Les liens de recherche ouvrent directement les meilleures séries sur ce point. Il faut Internet pour les vidéos ; le reste du planner marche hors ligne.</p></div><div class="cols">` +
+    Object.keys(RES).map(k=>`<div class="card res" style="border-top:4px solid ${MODS[k].color}"><h2>${MODS[k].emoji} ${esc(MODS[k].short)}</h2>${RES[k].map(r=>`<a href="${r.u}" target="_blank" rel="noopener"><span class="lang">${r.l}</span><span>${esc(r.t)}${r.n?`<br><span class="small muted">${esc(r.n)}</span>`:""}</span></a>`).join("")}</div>`).join("") + `</div>`;
+}
+function viewStats(){
+  const dates = allDates(); let tot=0, dn=0;
+  const per = {}; Object.keys(MODS).forEach(k=>per[k]={t:0,d:0});
+  dates.forEach(s=>{ const D=getDay(s); if(!D) return; D.blocks.forEach((b,i)=>{ tot++; per[b.m].t++; if(S.done[bid(s,i)]){ dn++; per[b.m].d++; } }); });
+  const pomTot = Object.values(S.pomo).reduce((a,b)=>a+b,0);
+  const minTot = Object.values(S.mins).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0);
+  const streakDays = Object.keys(S.pomo).filter(d=>S.pomo[d]>0).length;
+  const modMin = {}; Object.values(S.mins).forEach(o=>Object.entries(o).forEach(([k,v])=>modMin[k]=(modMin[k]||0)+v));
+  const maxMin = Math.max(1,...Object.values(modMin));
+  $("v-stats").innerHTML = `<h2>Ton suivi 🌙</h2>
+   <div class="kpis"><div class="kpi"><span class="small muted">Blocs faits</span><b>${dn}/${tot}</b></div>
+   <div class="kpi"><span class="small muted">Pomodoros</span><b>${pomTot}</b></div>
+   <div class="kpi"><span class="small muted">Heures de focus</span><b>${(minTot/60).toFixed(1)}</b></div>
+   <div class="kpi"><span class="small muted">Jours actifs</span><b>${streakDays}</b></div></div>
+   <h3>Avancement par module (blocs cochés)</h3>
+   ${Object.keys(MODS).filter(k=>k!=="all").map(k=>`<div class="modrow"><span>${MODS[k].emoji} ${esc(MODS[k].short)}</span><div class="prog"><i style="width:${per[k].t?Math.round(per[k].d/per[k].t*100):0}%;background:${MODS[k].color}"></i></div><span class="small">${per[k].d}/${per[k].t}</span></div>`).join("")}
+   <h3>Temps de focus par module</h3>
+   ${Object.keys(MODS).map(k=>`<div class="modrow"><span>${MODS[k].emoji} ${esc(MODS[k].short)}</span><div class="prog"><i style="width:${Math.round((modMin[k]||0)/maxMin*100)}%;background:${MODS[k].color}"></i></div><span class="small">${modMin[k]||0} min</span></div>`).join("")}
+   <h3>Mes erreurs / points faibles 📝</h3>
+   <textarea id="notes" placeholder="Ex : oubli de ‖r'(t)‖, bornes du triangle, ddl du Khi-2…">${esc(S.notes||"")}</textarea>`;
+  $("notes").oninput = e => { S.notes = e.target.value; save(); };
+}
+function viewSet(){
+  $("v-set").innerHTML = `<h2>Réglages ⚙️</h2>
+   <div class="row"><label>Prénom <input id="nm" value="${esc(S.name)}" style="background:rgba(0,0,0,.25);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px"></label></div>
+   <h3>Mode de révision</h3>
+   <div class="row"><button class="btn sm ${S.mode==="full"?"":"ghost"}" id="mFull">📖 Cours + exercices</button><button class="btn sm ${S.mode==="ex"?"":"ghost"}" id="mEx">💪 Exercices seulement</button></div>
+   <h3>Dates d'examen (officielles)</h3>
+   <div class="small">${EXAMS.map(e=>`📅 ${fmtDay(e.d)} : ${e.mods.map(k=>MODS[k].emoji+" "+MODS[k].short).join(" + ")}`).join("<br>")}</div>
+   <h3>Sauvegarde</h3>
+   <p class="small muted">Ta progression est gardée dans ce navigateur. Exporte-la si tu changes d'ordi ou de navigateur.</p>
+   <div class="row"><button class="btn sm ghost" id="exp">⬇ Exporter</button><label class="btn sm ghost">⬆ Importer<input type="file" id="imp" accept=".json" class="hide"></label><button class="btn sm ghost" id="rst">Tout réinitialiser</button></div>`;
+  $("nm").oninput = e => { S.name = e.target.value; save(); hello(); };
+  $("mFull").onclick=()=>{ S.mode="full"; save(); hello(); viewSet(); }; $("mEx").onclick=()=>{ S.mode="ex"; save(); hello(); viewSet(); };
+  $("exp").onclick = () => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})); a.download="planner-s5-sauvegarde.json"; a.click(); };
+  $("imp").onchange = e => { const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ S=Object.assign(S,JSON.parse(t)); save(); toast("Importé ✨"); refresh(); }catch(_){ toast("Fichier invalide"); } }); };
+  $("rst").onclick = () => { if (confirm("Effacer toute ta progression ?")) { S.done={}; S.topics={}; S.pomo={}; S.mins={}; S.notes=""; save(); refresh(); } };
+}
+
+// ====== NAV ======
+let cur = "today";
+const VIEWS = {today:viewToday, cal:viewCal, plan:viewPlan, profs:viewProfs, res:viewRes, stats:viewStats, set:viewSet};
+function show(v){ cur=v; document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
+  Object.keys(VIEWS).forEach(k=>$("v-"+k).classList.toggle("hide", k!==v)); VIEWS[v](); }
+document.querySelectorAll("#nav button").forEach(b=> b.onclick=()=>{ if(b.dataset.v==="today") selDay=selDay; show(b.dataset.v); });
+function refresh(){ VIEWS[cur](); countdown(); statsMini(); }
+document.addEventListener("click", e=>{
+  const st = e.target.closest("[data-step]"); if (st){ const k=st.dataset.step; S.done[k]=!S.done[k]; const id=k.slice(0,k.lastIndexOf("."));
+    const all=stepsFor().every(i=>S.done[id+"."+i]); if(all && !S.done[id]){ S.done[id]=true; toast("✨ Boucle complète : bloc terminé !"); chime(2); } save(); refresh(); return; }
+  const d = e.target.closest("[data-done]"); if (d){ const id=d.dataset.done; S.done[id]=!S.done[id]; save(); if(S.done[id]) { toast("✨ Bloc terminé, bravo !"); chime(2); } refresh(); return; }
+  const f = e.target.closest("[data-focus]"); if (f){ const [s,i]=f.dataset.focus.split("#"); const b=getDay(s).blocks[+i]; focusBlock={id:f.dataset.focus,b}; $("curMod").value=b.m; $("curTask").innerHTML=`🎯 <b>${esc(b.title)}</b> <span class="muted">(${esc(fmtDay(s))})</span>`; toast("Bloc lié au timer 🎯"); window.scrollTo({top:0,behavior:"smooth"}); }
+});
+let focusBlock = null;
+
+// ====== COUNTDOWN ======
+function countdown(){
+  const now = new Date();
+  const nx = EXAMS.find(e=>{ const t=parse(e.d); t.setHours(18,0,0,0); return t > now; });
+  if (!nx) { $("countdown").textContent = "Fini 🎉"; $("cdLbl").textContent="Examens"; return; }
+  const t = parse(nx.d); t.setHours(9,0,0,0); const ms = t - now;
+  $("cdLbl").textContent = "Prochain examen ("+nx.mods.map(k=>MODS[k].short).join(" + ")+") dans";
+  if (ms <= 0) { $("countdown").textContent = "Aujourd'hui 💪"; return; }
+  const d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5);
+  $("countdown").textContent = d+" j "+h+" h";
+}
+
+// ====== POMODORO ======
+let work=50, brk=10, phase="focus", left=work*60, total=left, running=false, tick=null, endAt=0, cycles=0;
+$("curMod").innerHTML = Object.keys(MODS).map(k=>`<option value="${k}">${MODS[k].emoji} ${esc(MODS[k].short)}</option>`).join("");
+function setPreset(){ const v=$("preset").value; $("customBox").classList.toggle("hide", v!=="custom");
+  if (v==="custom"){ work=+$("cw").value||45; brk=+$("cb").value||10; } else { [work,brk]=v.split("-").map(Number); }
+  if (!running){ phase="focus"; left=total=work*60; draw(); } }
+$("preset").onchange=setPreset; $("cw").oninput=setPreset; $("cb").oninput=setPreset;
+function fmt(sec){ return pad(Math.floor(sec/60))+":"+pad(sec%60); }
+function draw(){
+  $("clock").textContent=fmt(left); $("lockClock").textContent=fmt(left);
+  $("phase").textContent = phase==="focus" ? "Focus ✨" : (phase==="long" ? "Grande pause 🌙" : "Pause 🍵");
+  $("arc").style.strokeDashoffset = 628.3*(1-left/total);
+  document.title = (running? fmt(left)+" · ":"")+"Planner S5 · LEIA";
+  $("startBtn").textContent = running ? "⏸ Pause" : "▶ Démarrer"; $("lockStart").textContent = running ? "⏸" : "▶";
+}
+function start(){ if(running){ running=false; clearInterval(tick); draw(); return; }
+  running=true; endAt=Date.now()+left*1000; tick=setInterval(()=>{ left=Math.max(0,Math.round((endAt-Date.now())/1000)); draw(); if(left<=0) finish(); },250); draw(); }
+function finish(){
+  clearInterval(tick); running=false;
+  if (phase==="focus"){
+    const t=todayISO(), m=$("curMod").value; S.pomo[t]=(S.pomo[t]||0)+1; S.mins[t]=S.mins[t]||{}; S.mins[t][m]=(S.mins[t][m]||0)+Math.round(total/60); save();
+    cycles++; chime(3); toast("🍅 Pomodoro terminé ! Pause méritée."); notify("Pomodoro terminé 🍅","Pause ! Lève-toi, bois de l'eau.");
+    phase = (cycles%4===0) ? "long" : "break"; left=total=(phase==="long"? Math.max(brk*2,20) : brk)*60;
+  } else { chime(2); toast("✨ On reprend !"); notify("Fin de pause ✨","Retour au focus."); phase="focus"; left=total=work*60; }
+  statsMini(); draw(); if (cur==="stats") viewStats(); start();
+}
+$("startBtn").onclick=()=>{ askNotif(); start(); }; $("lockStart").onclick=start;
+$("resetBtn").onclick=()=>{ clearInterval(tick); running=false; phase="focus"; left=total=work*60; draw(); };
+$("skipBtn").onclick=()=>{ left=0; endAt=Date.now(); if(!running){ running=true; } finish(); };
+function statsMini(){ const t=todayISO(); $("pToday").textContent=S.pomo[t]||0; $("mToday").textContent=Object.values(S.mins[t]||{}).reduce((a,b)=>a+b,0); }
+
+// sound (WebAudio chime)
+let actx=null;
+function chime(n){ if(!$("snd").checked) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const notes=[880,1175,1568,1760];
+  for(let i=0;i<n+1;i++){ const o=actx.createOscillator(), g=actx.createGain(); o.type="sine"; o.frequency.value=notes[i%4]; const t0=actx.currentTime+i*.18;
+    g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.18,t0+.02); g.gain.exponentialRampToValueAtTime(.001,t0+.9); o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0+1); } }catch(e){} }
+function askNotif(){ try{ if("Notification" in window && Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
+function notify(t,b){ try{ if("Notification" in window && Notification.permission==="granted") new Notification(t,{body:b}); }catch(e){} }
+
+// ====== LOCK-IN ======
+const QUOTES = ["La régularité bat l'intensité.","Un pomodoro à la fois. Le reste attendra.","Le TD d'aujourd'hui, c'est l'examen de demain. 🔮","Tu n'as pas besoin d'être prête, juste de commencer.","Petits pas, grosse note. 🌙"];
+function lockOn(){ $("lock").classList.add("on"); $("lockTask").textContent = focusBlock ? focusBlock.b.title : (MODS[$("curMod").value].emoji+" "+MODS[$("curMod").value].name);
+  $("lockQuote").textContent = QUOTES[Math.floor(Math.random()*QUOTES.length)]; try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }catch(e){} draw(); }
+function lockOff(){ $("lock").classList.remove("on"); try{ document.fullscreenElement && document.exitFullscreen(); }catch(e){} }
+$("lockBtn").onclick=lockOn; $("lockExit").onclick=lockOff;
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") lockOff(); if(e.key===" " && $("lock").classList.contains("on")){ e.preventDefault(); start(); } });
+window.addEventListener("beforeunload", e=>{ if(running){ e.preventDefault(); e.returnValue=""; } });
+
+// ====== ONBOARDING ======
+function hello(){ $("hello").textContent = (S.name? S.name+" · " : "") + (S.mode==="ex" ? "mode exercices" : S.mode==="full" ? "mode cours + exercices" : ""); }
+function onboard(){
+  $("ob").classList.add("on");
+  document.querySelectorAll("[data-mode]").forEach(b=> b.onclick=()=>{ S.mode=b.dataset.mode; S.name=$("obName").value.trim(); save(); $("ob").classList.remove("on"); hello(); refresh(); toast(S.mode==="ex"?"Mode exercices activé 💪":"Mode cours + exercices activé 📖"); });
+}
+// ====== INIT ======
+hello();
+draw(); countdown(); statsMini(); show("today"); if(!S.mode) onboard();
+setInterval(()=>{ countdown(); if(cur==="today" && !document.hidden) viewToday(); }, 60000);
+
+</script>
+</body>
+</html>
